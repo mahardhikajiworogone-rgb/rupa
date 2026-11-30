@@ -174,6 +174,15 @@
       border-color: var(--accent);
     }
 
+    input[type="range"] {
+      padding: 0;
+      margin-top: 0;
+      border: none;
+      background: transparent;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .pw-wrap {
       position: relative;
       margin-top: 10px;
@@ -1019,7 +1028,6 @@
       bottom: 8px;
       z-index: 2;
       color: #ffffff;
-      pointer-events: none;
     }
 
     .gcard-bottom-meta b {
@@ -1029,28 +1037,40 @@
       overflow: hidden;
       text-overflow: ellipsis;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
     }
 
     .gcard-creator-line {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
       font-size: 10px;
-      color: #d4d4d8;
+      color: #e4e4e7;
       margin-top: 2px;
+      max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      cursor: pointer;
+      padding: 1px 4px;
+      margin-left: -4px;
+      border-radius: 6px;
+    }
+
+    .gcard-creator-line:hover {
+      background: rgba(255, 255, 255, 0.18);
+      text-decoration: underline;
     }
 
     .gcard-stats-strip {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 3px;
       font-size: 10px;
       font-weight: 700;
       color: #f4f4f5;
+      pointer-events: none;
     }
 
     .gcard-foot {
@@ -1174,6 +1194,15 @@
       color: var(--text);
       font-weight: 600;
       min-width: 0;
+      cursor: pointer;
+      padding: 3px 7px;
+      margin-left: -7px;
+      border-radius: 10px;
+      transition: background-color 0.15s ease;
+    }
+
+    .creator-chip:hover {
+      background: var(--accent-soft);
     }
 
     .creator-dot {
@@ -1382,21 +1411,52 @@
     .phone-frame {
       width: 168px;
       height: 345px;
-      margin: 12px auto 10px;
+      margin: 12px auto 8px;
       border-radius: 26px;
       border: 4px solid #52525b;
       overflow: hidden;
       position: relative;
       background: #09090b;
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .phone-frame:active {
+      cursor: grabbing;
     }
 
     .phone-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: object-position 0.2s ease;
+      transition: object-position 0.14s ease, transform 0.14s ease;
+      transform-origin: center center;
       display: block;
+      pointer-events: none;
+    }
+
+    .phone-frame.dragging img {
+      transition: none;
+    }
+
+    .drag-hint-pill {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.58);
+      color: #ffffff;
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0.9;
     }
 
     .phone-notch {
@@ -1578,13 +1638,20 @@
       font-size: 12px;
     }
 
+    .crop-controls-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-top: 8px;
+    }
+
     .crop-align-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-top: 6px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
     }
 
@@ -1595,10 +1662,10 @@
 
     .crop-align-btns button {
       margin: 0;
-      padding: 4px 9px;
+      padding: 4px 8px;
       font-size: 11px;
       border-radius: 8px;
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       white-space: nowrap;
@@ -1608,6 +1675,43 @@
       background: var(--accent);
       color: var(--accent-text);
       border-color: var(--accent);
+    }
+
+    .zoom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .creator-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .creator-stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .creator-stat-box b {
+      display: block;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .creator-stat-box span {
+      font-size: 11px;
+      color: var(--muted);
     }
 
     /* Toast Notification */
@@ -1711,7 +1815,7 @@
               <img src="/icon-192.png" alt="RUPA" style="width:36px;height:36px;border-radius:10px" onerror="this.style.display='none'">
               <div>
                 <b style="letter-spacing:2px;font-size:16px">RUPA</b>
-                <div style="font-size:11px;color:var(--muted)">V1.0 Full Premium</div>
+                <div style="font-size:11px;color:var(--muted)">v8.2 Studio Edition</div>
               </div>
             </div>
             <button class="icon-btn" onclick="closeDrawer()">✕</button>
@@ -1732,7 +1836,7 @@
       </div>
     </div>
 
-    <!-- MODAL CONTAINER (PREVIEW / NOTIF / DEVICE) -->
+    <!-- MODAL CONTAINER (PREVIEW / CREATOR PROFILE / NOTIF / DEVICE) -->
     <div id="modalOverlay" class="overlay hidden" onclick="closeModal()">
       <div class="modal-card" id="modalBody" onclick="event.stopPropagation()"></div>
     </div>
@@ -1742,13 +1846,15 @@
   </div>
 
   <script>
-    const APP_BUILD = 'v8.1-rpc-download-sync';
+    const APP_BUILD = 'v8.2-creator-panzoom-studio';
     let sb = null;
     let user = null;
     let profile = null;
     let role = 'user';
     let assets = [];
     let adminAssets = [];
+    let adminCreatorAssets = [];
+    let creatorDirectory = {};
     let categoriesList = [];
     let favs = new Set();
     let saved = new Set();
@@ -1760,9 +1866,16 @@
     let expSort = 'newest'; // 'newest' | 'downloads' | 'favorites'
     let homeCatFilter = 'all';
     let homeViewMode = 'grid'; // 'grid' | 'list'
+    let studioFolderFilter = 'all';
+    let adminTab = 'original'; // 'original' | 'creator'
     let recoIndex = 0;
     let detectedHwModel = '';
+
+    // Interactive Crop & Preview State
     let cropFocus = 'center';
+    let cropPosX = 50; // 0..100 (%)
+    let cropPosY = 50; // 0..100 (%)
+    let cropZoom = 1;  // 1.0..1.8
     let previewMode = 'lock'; // 'lock' | 'home'
     let toastTimer = null;
 
@@ -1780,6 +1893,66 @@
         map[String(id)] = val;
         localStorage.setItem('rupa_dl_counts', JSON.stringify(map));
       } catch (e) {}
+    }
+
+    // Custom Folder Collections Storage per User
+    function getStudioFoldersData() {
+      if (!user) return { folders: [], assignments: {} };
+      try {
+        const raw = JSON.parse(localStorage.getItem('rupa_studio_folders_' + user.id) || 'null');
+        if (raw && Array.isArray(raw.folders) && raw.assignments) return raw;
+      } catch (e) {}
+      return {
+        folders: [
+          { id: 'amoled', name: '🌑 AMOLED Gelap' },
+          { id: 'minimal', name: '✨ Minimalis' }
+        ],
+        assignments: {}
+      };
+    }
+
+    function saveStudioFoldersData(data) {
+      if (!user) return;
+      try {
+        localStorage.setItem('rupa_studio_folders_' + user.id, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function createStudioFolder() {
+      const name = prompt('Nama folder koleksi baru (contoh: Neon & Cyberpunk):');
+      if (!name || !name.trim()) return;
+      const data = getStudioFoldersData();
+      const id = 'fld_' + Date.now();
+      data.folders.push({ id, name: name.trim() });
+      saveStudioFoldersData(data);
+      studioFolderFilter = id;
+      showToast('📁 Folder "' + name.trim() + '" dibuat!');
+      render();
+    }
+
+    function deleteStudioFolder(folderId) {
+      if (!confirm('Hapus folder ini? Aset di dalamnya tetap tersimpan di My Collection.')) return;
+      const data = getStudioFoldersData();
+      data.folders = data.folders.filter(f => f.id !== folderId);
+      Object.keys(data.assignments).forEach(aid => {
+        if (data.assignments[aid] === folderId) delete data.assignments[aid];
+      });
+      saveStudioFoldersData(data);
+      if (studioFolderFilter === folderId) studioFolderFilter = 'all';
+      showToast('🗑️ Folder dihapus.');
+      render();
+    }
+
+    function assignAssetToFolder(assetId, folderId) {
+      const data = getStudioFoldersData();
+      if (!folderId) {
+        delete data.assignments[String(assetId)];
+      } else {
+        data.assignments[String(assetId)] = folderId;
+      }
+      saveStudioFoldersData(data);
+      showToast(folderId ? '📁 Dipindahkan ke folder!' : '📂 Dikeluarkan dari folder.');
+      render();
     }
 
     function formatStatCount(n) {
@@ -2261,22 +2434,61 @@
         });
       } catch (e) {}
 
-      // Load creator profiles map for creator credits
+      // Load creator profiles directory & display names
+      creatorDirectory = {
+        official: {
+          id: 'official',
+          display_name: 'RUPA Original',
+          username: 'rupa.official',
+          bio: 'Tim kurator & desainer resmi RUPA — Personalisasi Tanpa Batas.',
+          avatar_url: '/icon-192.png',
+          is_official: true
+        }
+      };
+
       const creatorNameMap = {};
       try {
-        const { data: cProfs } = await sb.from('creator_profiles').select('user_id,display_name,username');
+        const { data: cProfs } = await sb.from('creator_profiles').select('user_id,display_name,username,bio');
         (cProfs || []).forEach(cp => {
           if (cp && cp.user_id) {
-            creatorNameMap[String(cp.user_id)] = cp.display_name || (cp.username ? '@' + cp.username : '');
+            const uid = String(cp.user_id);
+            const disp = cp.display_name || (cp.username ? '@' + cp.username : 'Creator RUPA');
+            creatorNameMap[uid] = disp;
+            creatorDirectory[uid] = {
+              id: uid,
+              display_name: disp,
+              username: cp.username || '',
+              bio: cp.bio || 'Creator Komunitas RUPA',
+              avatar_url: '',
+              is_official: false
+            };
           }
         });
       } catch (e) {}
 
       try {
-        const { data: uProfs } = await sb.from('profiles').select('id,full_name');
+        const { data: uProfs } = await sb.from('profiles').select('id,full_name,avatar_url,creator_bio');
         (uProfs || []).forEach(up => {
-          if (up && up.id && !creatorNameMap[String(up.id)] && up.full_name) {
-            creatorNameMap[String(up.id)] = up.full_name;
+          if (up && up.id) {
+            const uid = String(up.id);
+            if (!creatorNameMap[uid] && up.full_name) {
+              creatorNameMap[uid] = up.full_name;
+            }
+            if (!creatorDirectory[uid]) {
+              creatorDirectory[uid] = {
+                id: uid,
+                display_name: up.full_name || 'Creator RUPA',
+                username: '',
+                bio: up.creator_bio || 'Creator Komunitas RUPA',
+                avatar_url: up.avatar_url || '',
+                is_official: false
+              };
+            } else {
+              if (up.avatar_url) creatorDirectory[uid].avatar_url = up.avatar_url;
+              if (up.creator_bio && creatorDirectory[uid].bio === 'Creator Komunitas RUPA') {
+                creatorDirectory[uid].bio = up.creator_bio;
+              }
+            }
           }
         });
       } catch (e) {}
@@ -2302,6 +2514,7 @@
 
         return {
           ...item,
+          creator_id: 'official',
           source_type: 'original',
           category_name: (item.categories && item.categories.name) || catMap[item.category_id] || 'Wallpaper',
           creator_display: creatorLabel,
@@ -2358,6 +2571,20 @@
           .select('*,categories(name)')
           .order('created_at', { ascending: false });
         adminAssets = allOrig || [];
+
+        try {
+          const { data: allCreator } = await sb
+            .from('creator_assets')
+            .select('*')
+            .order('created_at', { ascending: false });
+          adminCreatorAssets = (allCreator || []).map(c => ({
+            ...c,
+            creator_display: creatorNameMap[String(c.creator_id)] || 'Creator RUPA',
+            category_name: catMap[c.category_id] || 'Wallpaper'
+          }));
+        } catch (e) {
+          adminCreatorAssets = [];
+        }
       }
 
       const { data: s } = await sb.from('saved_collections').select('asset_id').eq('user_id', user.id);
@@ -2371,12 +2598,13 @@
 
     async function toggleFav(id) {
       const target = assets.find(x => String(x.id) === String(id));
+      const assetType = (target && target.source_type === 'creator') ? 'creator' : 'rupa_original';
       if (favs.has(id)) {
         await sb.from('favorites').delete().eq('user_id', user.id).eq('asset_id', id);
         favs.delete(id);
         if (target) target.fav_count = Math.max(0, (Number(target.fav_count) || 1) - 1);
       } else {
-        await sb.from('favorites').insert({ user_id: user.id, asset_type: 'rupa_original', asset_id: id });
+        await sb.from('favorites').insert({ user_id: user.id, asset_type: assetType, asset_id: id });
         favs.add(id);
         if (target) target.fav_count = (Number(target.fav_count) || 0) + 1;
       }
@@ -2384,11 +2612,13 @@
     }
 
     async function toggleSave(id) {
+      const target = assets.find(x => String(x.id) === String(id));
+      const assetType = (target && target.source_type === 'creator') ? 'creator' : 'rupa_original';
       if (saved.has(id)) {
         await sb.from('saved_collections').delete().eq('user_id', user.id).eq('asset_id', id);
         saved.delete(id);
       } else {
-        await sb.from('saved_collections').insert({ user_id: user.id, asset_type: 'rupa_original', asset_id: id });
+        await sb.from('saved_collections').insert({ user_id: user.id, asset_type: assetType, asset_id: id });
         saved.add(id);
       }
       render();
@@ -2455,7 +2685,7 @@
       }
     }
 
-    async function downloadSmartCrop(url, title, btnEl, assetId = null) {
+    async function downloadSmartCrop(url, title, btnEl, assetId = null, useCustomPanZoom = false) {
       if (!url) {
         showToast('File gambar belum tersedia.');
         return;
@@ -2490,22 +2720,28 @@
         const srcH = img.naturalHeight || img.height;
         const srcAspect = srcW / (srcH || 1);
 
-        let sx = 0, sy = 0, cropW = srcW, cropH = srcH;
-
+        let baseCropW = srcW;
+        let baseCropH = srcH;
         if (srcAspect > targetAspect) {
-          cropH = srcH;
-          cropW = Math.round(srcH * targetAspect);
-          const maxShiftX = Math.max(0, srcW - cropW);
-          if (cropFocus === 'left') sx = 0;
-          else if (cropFocus === 'right') sx = maxShiftX;
-          else sx = Math.round(maxShiftX / 2);
-          sy = 0;
+          baseCropH = srcH;
+          baseCropW = srcH * targetAspect;
         } else {
-          cropW = srcW;
-          cropH = Math.round(srcW / targetAspect);
-          sx = 0;
-          sy = Math.max(0, Math.round((srcH - cropH) / 2));
+          baseCropW = srcW;
+          baseCropH = srcW / targetAspect;
         }
+
+        const zoomFactor = useCustomPanZoom ? Math.max(1, Math.min(2, cropZoom || 1)) : 1;
+        const cropW = Math.max(10, Math.round(baseCropW / zoomFactor));
+        const cropH = Math.max(10, Math.round(baseCropH / zoomFactor));
+
+        const maxShiftX = Math.max(0, srcW - cropW);
+        const maxShiftY = Math.max(0, srcH - cropH);
+
+        const normX = useCustomPanZoom ? Math.max(0, Math.min(1, cropPosX / 100)) : 0.5;
+        const normY = useCustomPanZoom ? Math.max(0, Math.min(1, cropPosY / 100)) : 0.5;
+
+        const sx = Math.round(maxShiftX * normX);
+        const sy = Math.round(maxShiftY * normY);
 
         const outW = cropW >= targetW ? targetW : cropW;
         const outH = cropW >= targetW ? targetH : cropH;
@@ -2541,16 +2777,93 @@
       }
     }
 
-    function setCropFocus(align) {
-      cropFocus = align;
+    function applyPreviewTransform() {
       const previewImg = document.getElementById('previewPhoneImg');
       if (previewImg) {
-        const posMap = { left: '15% center', center: 'center center', right: '85% center' };
-        previewImg.style.objectPosition = posMap[align] || 'center center';
+        previewImg.style.objectPosition = `${cropPosX.toFixed(1)}% ${cropPosY.toFixed(1)}%`;
+        previewImg.style.transform = `scale(${cropZoom.toFixed(2)})`;
       }
+      const zoomLbl = document.getElementById('cropZoomVal');
+      if (zoomLbl) zoomLbl.textContent = cropZoom.toFixed(1) + 'x';
+      const zoomSlider = document.getElementById('cropZoomSlider');
+      if (zoomSlider && Number(zoomSlider.value) !== cropZoom) {
+        zoomSlider.value = cropZoom;
+      }
+    }
+
+    function setCropFocus(align) {
+      cropFocus = align;
+      const posMap = { left: 15, center: 50, right: 85 };
+      cropPosX = posMap[align] != null ? posMap[align] : 50;
+      cropPosY = 50;
+      applyPreviewTransform();
       document.querySelectorAll('.crop-align-btns button').forEach(b => {
         b.classList.toggle('active', b.dataset.align === align);
       });
+    }
+
+    function setCropZoom(val) {
+      cropZoom = Math.max(1, Math.min(1.8, Number(val) || 1));
+      applyPreviewTransform();
+    }
+
+    function resetCropPanZoom() {
+      cropFocus = 'center';
+      cropPosX = 50;
+      cropPosY = 50;
+      cropZoom = 1;
+      applyPreviewTransform();
+      document.querySelectorAll('.crop-align-btns button').forEach(b => {
+        b.classList.toggle('active', b.dataset.align === 'center');
+      });
+    }
+
+    function bindPreviewDragGestures() {
+      const frame = document.getElementById('previewPhoneFrame');
+      if (!frame) return;
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startPosX = cropPosX;
+      let startPosY = cropPosY;
+
+      const onDown = (e) => {
+        const pt = e.touches ? e.touches[0] : e;
+        isDragging = true;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        startPosX = cropPosX;
+        startPosY = cropPosY;
+        frame.classList.add('dragging');
+      };
+
+      const onMove = (e) => {
+        if (!isDragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
+        const rect = frame.getBoundingClientRect();
+        const sens = 100 / Math.max(80, rect.width * 0.85);
+        cropPosX = Math.max(0, Math.min(100, startPosX - dx * sens));
+        cropPosY = Math.max(0, Math.min(100, startPosY - dy * sens));
+        cropFocus = 'custom';
+        document.querySelectorAll('.crop-align-btns button').forEach(b => b.classList.remove('active'));
+        applyPreviewTransform();
+      };
+
+      const onUp = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        frame.classList.remove('dragging');
+      };
+
+      frame.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      frame.addEventListener('touchstart', onDown, { passive: true });
+      frame.addEventListener('touchmove', onMove, { passive: true });
+      frame.addEventListener('touchend', onUp);
     }
 
     function setPreviewMode(mode) {
@@ -2588,11 +2901,82 @@
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 
+    function openCreatorProfile(creatorId, fallbackName = '', sourceType = 'creator') {
+      const cid = String(creatorId || (sourceType === 'original' ? 'official' : ''));
+      const isOfficial = cid === 'official' || sourceType === 'original';
+      const info = creatorDirectory[cid] || {
+        id: cid,
+        display_name: fallbackName || (isOfficial ? 'RUPA Original' : 'Creator RUPA'),
+        username: '',
+        bio: isOfficial ? 'Koleksi kurasi resmi dari tim RUPA.' : 'Kreator komunitas RUPA.',
+        avatar_url: isOfficial ? '/icon-192.png' : '',
+        is_official: isOfficial
+      };
+
+      const works = assets.filter(a => {
+        if (isOfficial) return a.source_type === 'original';
+        return a.source_type === 'creator' && String(a.creator_id) === cid;
+      });
+
+      const totalFav = works.reduce((s, x) => s + (Number(x.fav_count) || 0), 0);
+      const totalDl = works.reduce((s, x) => s + (Number(x.download_count) || 0), 0);
+      const initial = (info.display_name || 'C').replace(/^@/, '').charAt(0).toUpperCase();
+
+      const body = document.getElementById('modalBody');
+      body.scrollTop = 0;
+      body.innerHTML = `
+        <div class="modal-sticky-head" style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="badge" style="margin-top:0">${isOfficial ? '✦ Official Studio' : '✨ Profil Kreator'}</span>
+          </div>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Tutup">✕</button>
+        </div>
+
+        <div style="text-align:center;margin-top:14px">
+          <div class="avatar" style="width:76px;height:76px;font-size:30px;margin:0 auto">
+            ${(info.avatar_url && info.avatar_url.length > 4)
+              ? `<img src="${esc(info.avatar_url)}" alt="${esc(info.display_name)}" onerror="this.style.display='none'">`
+              : esc(initial)}
+          </div>
+          <h3 style="margin-top:10px;font-size:19px">
+            ${esc(info.display_name)} ${isOfficial ? '<span style="color:#2e9e5b">✓</span>' : ''}
+          </h3>
+          ${info.username ? `<div style="font-size:12px;color:var(--muted);margin-top:2px">@${esc(info.username)}</div>` : ''}
+          <p style="font-size:13px;color:var(--muted);margin-top:6px">${esc(info.bio)}</p>
+
+          <div class="creator-stat-grid">
+            <div class="creator-stat-box">
+              <b>${works.length}</b>
+              <span>Karya</span>
+            </div>
+            <div class="creator-stat-box">
+              <b>❤️ ${formatStatCount(totalFav)}</b>
+              <span>Favorit</span>
+            </div>
+            <div class="creator-stat-box">
+              <b>⬇️ ${formatStatCount(totalDl)}</b>
+              <span>Unduhan</span>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="margin-top:16px;font-size:14px">🎨 Portofolio Karya (${works.length})</h4>
+        ${works.length > 0
+          ? `<div class="cat-grid">${works.map(assetGridCard).join('')}</div>`
+          : `<div class="item" style="text-align:center;color:var(--muted);font-size:13px">Belum ada karya yang dipublikasikan.</div>`
+        }
+      `;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
     function openPreview(id, keepState = false) {
       const a = assets.find(x => String(x.id) === String(id));
       if (!a) return;
       if (!keepState) {
         cropFocus = 'center';
+        cropPosX = 50;
+        cropPosY = 50;
+        cropZoom = 1;
         previewMode = 'lock';
       }
       const specs = getDeviceSpecs();
@@ -2609,8 +2993,6 @@
       const vh = window.innerHeight || 800;
       const frameH = vh < 740 ? 310 : 345;
       const frameW = Math.max(155, Math.min(215, Math.round(frameH * (specs.shortSide / specs.longSide))));
-      const posMap = { left: '15% center', center: 'center center', right: '85% center' };
-      const initialPos = posMap[cropFocus] || 'center center';
 
       const homeApps = [
         { icon: '🖼️', label: 'Galeri', bg: 'linear-gradient(135deg,#f59e0b,#ef4444)' },
@@ -2648,12 +3030,13 @@
           </div>
         </div>
 
-        <div class="phone-frame" style="width:${frameW}px;height:${frameH}px">
+        <div id="previewPhoneFrame" class="phone-frame" style="width:${frameW}px;height:${frameH}px">
           <div class="phone-notch"></div>
           ${img
-            ? `<img id="previewPhoneImg" src="${esc(img)}" alt="${esc(a.title)}" style="object-position:${initialPos}">`
+            ? `<img id="previewPhoneImg" src="${esc(img)}" alt="${esc(a.title)}" style="object-position:${cropPosX}% ${cropPosY}%;transform:scale(${cropZoom})">`
             : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,#27272a,#52525b,#09090b)">🖼️</div>`
           }
+          ${img ? `<div class="drag-hint-pill">✋ Geser layar untuk atur posisi</div>` : ''}
 
           <!-- LOCK SCREEN OVERLAY -->
           <div id="previewLockOverlay" class="phone-clock ${previewMode === 'lock' ? '' : 'hidden'}">
@@ -2712,20 +3095,27 @@
         </div>
 
         ${img ? `
-        <div class="crop-align-row">
-          <span>🎯 Posisi Potong (${esc(specs.aspectRatio)}):</span>
-          <div class="crop-align-btns">
-            <button type="button" data-align="left" class="${cropFocus === 'left' ? 'active' : ''}" onclick="setCropFocus('left')">Kiri</button>
-            <button type="button" data-align="center" class="${cropFocus === 'center' ? 'active' : ''}" onclick="setCropFocus('center')">Tengah</button>
-            <button type="button" data-align="right" class="${cropFocus === 'right' ? 'active' : ''}" onclick="setCropFocus('right')">Kanan</button>
+        <div class="crop-controls-box">
+          <div class="crop-align-row">
+            <span>🎯 Posisi Potong (${esc(specs.aspectRatio)}):</span>
+            <div class="crop-align-btns">
+              <button type="button" data-align="left" class="${cropFocus === 'left' ? 'active' : ''}" onclick="setCropFocus('left')">Kiri</button>
+              <button type="button" data-align="center" class="${cropFocus === 'center' ? 'active' : ''}" onclick="setCropFocus('center')">Tengah</button>
+              <button type="button" data-align="right" class="${cropFocus === 'right' ? 'active' : ''}" onclick="setCropFocus('right')">Kanan</button>
+            </div>
+          </div>
+          <div class="zoom-row">
+            <span style="white-space:nowrap">🔍 Zoom (<b id="cropZoomVal">${cropZoom.toFixed(1)}x</b>):</span>
+            <input id="cropZoomSlider" type="range" min="1" max="1.8" step="0.05" value="${cropZoom}" oninput="setCropZoom(this.value)">
+            <button type="button" class="pill pill-outline" style="padding:3px 8px;font-size:10.5px;border-radius:8px;white-space:nowrap" onclick="resetCropPanZoom()">Reset</button>
           </div>
         </div>` : ''}
 
         <h3 style="margin-top:10px;font-size:18px">${esc(a.title)}</h3>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12.5px;color:var(--text);font-weight:600">
+        <div onclick="openCreatorProfile('${esc(a.creator_id || '')}','${esc(creatorName)}','${esc(a.source_type)}')" style="display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:12.5px;color:var(--text);font-weight:600;cursor:pointer;padding:3px 8px;margin-left:-8px;border-radius:10px;background:var(--accent-soft)">
           <span>${a.source_type === 'creator' ? '✍️' : '✦'}</span>
           <span>Karya oleh <b>${esc(creatorName)}</b></span>
-          ${a.source_type === 'original' ? `<span style="color:#2e9e5b;font-size:11px">✓ Official</span>` : ''}
+          ${a.source_type === 'original' ? `<span style="color:#2e9e5b;font-size:11px">✓ Official</span>` : `<span style="color:var(--muted);font-size:11px">› Profil</span>`}
         </div>
         <p style="color:var(--muted);font-size:13px;margin-top:4px">${esc(a.description || 'Koleksi personalisasi RUPA')}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)">
@@ -2738,7 +3128,7 @@
         <div class="dl-panel">
           <div style="font-size:12px;font-weight:700;color:var(--text)">⬇️ Pilih Format Unduhan:</div>
           <div class="dl-grid">
-            <button class="pill" onclick="downloadSmartCrop('${esc(img)}','${esc(a.title)}',this,'${esc(a.id)}')">📱 Pas Layar (${esc(specs.portraitRes)})</button>
+            <button class="pill" onclick="downloadSmartCrop('${esc(img)}','${esc(a.title)}',this,'${esc(a.id)}',true)">📱 Pas Layar (${esc(specs.portraitRes)})</button>
             <button class="pill pill-outline" onclick="downloadAsset('${esc(img)}','${esc(a.title)}','${esc(a.id)}')">🖼️ Ukuran Asli</button>
           </div>
         </div>` : ''}
@@ -2750,6 +3140,7 @@
         </div>
       `;
       document.getElementById('modalOverlay').classList.remove('hidden');
+      bindPreviewDragGestures();
     }
 
     function openCompatibilityModal() {
@@ -2842,8 +3233,8 @@
           <button class="icon-btn" onclick="closeModal()">✕</button>
         </div>
         <div class="item">
-          <b>📊 Statistik Unduhan &amp; Kredit Creator</b>
-          <p style="color:var(--muted);font-size:13px;margin-top:4px">Lihat jumlah favorit, total unduhan real-time, dan nama pembuat karya langsung di setiap kartu koleksi!</p>
+          <b>✨ Pembaruan RUPA v8.2</b>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">Kini tersedia Profil Publik Kreator, Drag &amp; Zoom Crop interaktif di preview layar, serta Folder Koleksi Pribadi di My Studio!</p>
         </div>
         <div class="item">
           <b>✂️ Fitur Unduh Pas Layar Aktif!</b>
@@ -2887,7 +3278,7 @@
             </div>
             <div class="gcard-bottom-meta">
               <b>${esc(a.title)}</b>
-              <div class="gcard-creator-line">
+              <div class="gcard-creator-line" onclick="event.stopPropagation();openCreatorProfile('${esc(a.creator_id || '')}','${esc(creatorName)}','${esc(a.source_type)}')">
                 <span>${a.source_type === 'creator' ? '✍️' : '✦'}</span>
                 <span style="overflow:hidden;text-overflow:ellipsis">${esc(creatorName)}</span>
               </div>
@@ -2909,7 +3300,7 @@
       `;
     }
 
-    function assetCard(a) {
+    function assetCard(a, showFolderPicker = false) {
       const specs = getDeviceSpecs();
       const img = a.thumbnail_url || a.preview_url || a.file_url || '';
       const sourceLabel = a.source_type === 'creator' ? 'Creator' : 'Original';
@@ -2917,6 +3308,21 @@
       const creatorInitial = creatorName.replace(/^@/, '').charAt(0).toUpperCase() || 'R';
       const favCount = formatStatCount(a.fav_count);
       const dlCount = formatStatCount(a.download_count);
+
+      let folderSelectHtml = '';
+      if (showFolderPicker) {
+        const fData = getStudioFoldersData();
+        const curFld = fData.assignments[String(a.id)] || '';
+        folderSelectHtml = `
+          <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+            <span style="font-size:11.5px;color:var(--muted);white-space:nowrap">📁 Folder:</span>
+            <select style="margin-top:0;padding:6px 10px;font-size:12px" onchange="assignAssetToFolder('${esc(a.id)}',this.value)">
+              <option value="" ${!curFld ? 'selected' : ''}>Tanpa Folder (Umum)</option>
+              ${fData.folders.map(f => `<option value="${esc(f.id)}" ${curFld === f.id ? 'selected' : ''}>${esc(f.name)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }
 
       const imgHtml = img
         ? `<div class="asset-preview-wrap" onclick="openPreview('${esc(a.id)}')">
@@ -2942,7 +3348,7 @@
           </div>
           ${a.description ? `<div style="color:var(--muted);font-size:13px;margin-top:4px">${esc(a.description)}</div>` : ''}
           <div class="creator-credit-bar">
-            <div class="creator-chip">
+            <div class="creator-chip" onclick="openCreatorProfile('${esc(a.creator_id || '')}','${esc(creatorName)}','${esc(a.source_type)}')">
               <span class="creator-dot">${esc(creatorInitial)}</span>
               <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(creatorName)}</span>
               ${a.source_type === 'original' ? `<span style="color:#2e9e5b;font-size:11px">✓</span>` : ''}
@@ -2952,6 +3358,7 @@
               <span>⬇️ ${dlCount}</span>
             </div>
           </div>
+          ${folderSelectHtml}
           <div class="card-actions">
             <button class="pill pill-outline" onclick="toggleSave('${esc(a.id)}')">${saved.has(a.id) ? '✅ Tersimpan' : '💾 Simpan'}</button>
             <button class="pill pill-outline" onclick="openPreview('${esc(a.id)}')">👁️ Preview</button>
@@ -3006,8 +3413,11 @@
         const curSlide = recoSlides[recoIndex % recoSlides.length];
         const myActivity = assets.filter(a => favs.has(a.id) || saved.has(a.id)).slice(0, 6);
 
-        const silverSample = assets.find(a => (a.category_name || '').toLowerCase() === 'wallpaper' && (a.thumbnail_url || a.preview_url));
-        const darkSample = assets.find(a => (a.category_name || '').toLowerCase() === 'themes' && (a.thumbnail_url || a.preview_url)) || assets[1] || silverSample;
+        const silverSample = assets.find(a => a.is_featured && (a.thumbnail_url || a.preview_url))
+          || assets.find(a => (a.category_name || '').toLowerCase() === 'wallpaper' && (a.thumbnail_url || a.preview_url));
+        const darkSample = assets.find(a => a.is_recommended && (a.thumbnail_url || a.preview_url))
+          || assets.find(a => (a.category_name || '').toLowerCase() === 'themes' && (a.thumbnail_url || a.preview_url))
+          || assets[1] || silverSample;
 
         const homeFilteredAssets = homeCatFilter === 'all'
           ? assets
@@ -3110,10 +3520,10 @@
             <a onclick="goExplore('creator','all')">Lihat Karya &gt;</a>
           </div>
           <div class="spot">
-            <div class="spot-logo">
+            <div class="spot-logo" style="cursor:pointer" onclick="openCreatorProfile('official','RUPA Original','original')">
               <img src="/icon-192.png" alt="RUPA" onerror="this.style.display='none'">
             </div>
-            <div style="flex:1;min-width:0">
+            <div style="flex:1;min-width:0;cursor:pointer" onclick="openCreatorProfile('official','RUPA Original','original')">
               <b>RUPA Creative ✓</b>
               <div style="color:var(--muted);font-size:12px">Komunitas Creator Terbuka</div>
             </div>
@@ -3161,7 +3571,7 @@
             ${homeFilteredAssets.length > 0
               ? (homeViewMode === 'grid'
                   ? `<div class="cat-grid">${homeFilteredAssets.map(assetGridCard).join('')}</div>`
-                  : homeFilteredAssets.map(assetCard).join(''))
+                  : homeFilteredAssets.map(a => assetCard(a, false)).join(''))
               : `<div class="item" style="text-align:center;padding:24px 16px">
                   <div style="font-size:32px;margin-bottom:6px">🎨</div>
                   <b>Belum ada koleksi di kategori ini</b>
@@ -3236,23 +3646,57 @@
           }
 
           document.getElementById('expList').innerHTML = filtered.length > 0
-            ? filtered.map(assetCard).join('')
+            ? filtered.map(a => assetCard(a, false)).join('')
             : `<div class="item" style="text-align:center;color:var(--muted)">Tidak ada koleksi yang cocok dengan filter ini.</div>`;
         };
         window.renderExplore();
       } else if (curPage === 'studio') {
         const myF = assets.filter(a => favs.has(a.id));
         const myS = assets.filter(a => saved.has(a.id));
+        const fData = getStudioFoldersData();
+
+        const filteredSaved = studioFolderFilter === 'all'
+          ? myS
+          : myS.filter(a => fData.assignments[String(a.id)] === studioFolderFilter);
+
+        const activeFolderObj = fData.folders.find(f => f.id === studioFolderFilter);
+
         el.innerHTML = `
           <div class="sec">
-            <h2>My Studio</h2>
-            <p style="color:var(--muted);font-size:13px">Favorit &amp; koleksi tersimpan Anda.</p>
-            <h3 style="margin-top:16px;font-size:16px">❤️ My Favorites (${myF.length})</h3>
-            ${myF.map(assetCard).join('') || '<div class="item" style="color:var(--muted);font-size:13px">Belum ada koleksi favorit.</div>'}
-            <h3 style="margin-top:18px;font-size:16px">💾 My Collection (${myS.length})</h3>
-            ${myS.map(assetCard).join('') || '<div class="item" style="color:var(--muted);font-size:13px">Belum ada koleksi tersimpan.</div>'}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div>
+                <h2>My Studio</h2>
+                <p style="color:var(--muted);font-size:13px">Kelola folder koleksi &amp; favorit Anda.</p>
+              </div>
+              <button class="pill" onclick="createStudioFolder()">+ Folder Baru</button>
+            </div>
+
+            <div class="chip-row" style="margin-top:12px">
+              <button class="pill pill-outline ${studioFolderFilter === 'all' ? 'active-chip' : ''}" onclick="setStudioFolderFilter('all')">📂 Semua Tersimpan (${myS.length})</button>
+              ${fData.folders.map(f => {
+                const cnt = myS.filter(a => fData.assignments[String(a.id)] === f.id).length;
+                return `<button class="pill pill-outline ${studioFolderFilter === f.id ? 'active-chip' : ''}" onclick="setStudioFolderFilter('${esc(f.id)}')">${esc(f.name)} (${cnt})</button>`;
+              }).join('')}
+            </div>
+
+            ${activeFolderObj ? `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-size:12px">
+                <span>Folder Aktif: <b>${esc(activeFolderObj.name)}</b></span>
+                <button class="pill pill-outline" style="padding:4px 10px;font-size:11px;color:#ff8080" onclick="deleteStudioFolder('${esc(activeFolderObj.id)}')">🗑️ Hapus Folder</button>
+              </div>
+            ` : ''}
+
+            <h3 style="margin-top:16px;font-size:16px">💾 My Collection (${filteredSaved.length})</h3>
+            ${filteredSaved.map(a => assetCard(a, true)).join('') || '<div class="item" style="color:var(--muted);font-size:13px">Belum ada koleksi di folder ini. Klik "Simpan" pada katalog untuk menambahkannya.</div>'}
+
+            <h3 style="margin-top:18px;font-size:16px">❤️ My Favorites (${myF.length})</h3>
+            ${myF.map(a => assetCard(a, false)).join('') || '<div class="item" style="color:var(--muted);font-size:13px">Belum ada koleksi favorit.</div>'}
           </div>
         `;
+        window.setStudioFolderFilter = (fid) => {
+          studioFolderFilter = fid;
+          render();
+        };
       } else if (curPage === 'creator') {
         if (!profile.is_creator) {
           el.innerHTML = `
@@ -3272,7 +3716,10 @@
 
           el.innerHTML = `
             <div class="sec">
-              <h2>Creator Studio ✅</h2>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <h2>Creator Studio ✅</h2>
+                <button class="pill pill-outline" onclick="openCreatorProfile('${esc(user.id)}','${esc(profile.full_name)}','creator')">👁️ Profil Publik</button>
+              </div>
               <div class="item">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                   <div>
@@ -3352,40 +3799,76 @@
           </div>
         `;
       } else if (curPage === 'admin') {
-        const listToRender = adminAssets.length > 0 ? adminAssets : assets;
+        const listToRender = adminAssets.length > 0 ? adminAssets : assets.filter(a => a.source_type === 'original');
         el.innerHTML = `
           <div class="sec">
             <h2>Admin Dashboard</h2>
-            <p style="color:var(--muted);font-size:13px">Kelola katalog RUPA Original secara langsung.</p>
-            <div class="item">
-              <b>+ Tambah Koleksi Baru</b>
-              <input id="at" placeholder="Judul koleksi baru">
-              <select id="acat">
-                <option value="">Pilih kategori (default: kategori pertama)</option>
-                ${categoriesList.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
-              </select>
-              <input type="file" id="afile" accept="image/*">
-              <input id="ad" placeholder="Deskripsi koleksi">
-              <button class="btn" onclick="addAsset()">Tambah &amp; Publish Koleksi</button>
-              <div id="amsg" class="msg"></div>
+            <p style="color:var(--muted);font-size:13px">Kelola katalog RUPA Original, kurasi unggulan, dan moderasi karya kreator.</p>
+
+            <div class="chip-row" style="margin-top:12px">
+              <button class="pill pill-outline ${adminTab === 'original' ? 'active-chip' : ''}" onclick="setAdminTab('original')">✦ RUPA Original (${listToRender.length})</button>
+              <button class="pill pill-outline ${adminTab === 'creator' ? 'active-chip' : ''}" onclick="setAdminTab('creator')">✍️ Karya Kreator (${adminCreatorAssets.length})</button>
             </div>
 
-            <h3 style="margin-top:16px;font-size:16px">Daftar Koleksi (${listToRender.length})</h3>
-            ${listToRender.map(a => `
+            ${adminTab === 'original' ? `
               <div class="item">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                  <b>${esc(a.title)}</b>
-                  <span class="badge ${a.status === 'published' ? '' : 'badge-draft'}">${esc((a.status || 'published').toUpperCase())}</span>
-                </div>
-                <div style="color:var(--muted);font-size:12px;margin-top:4px">${esc(a.description || '-')}</div>
-                <div class="card-actions">
-                  <button class="pill pill-outline" onclick="togglePub('${esc(a.id)}','${esc(a.status)}')">${a.status === 'published' ? '⏸️ Unpublish' : '▶️ Publish'}</button>
-                  <button class="pill pill-outline" onclick="delAsset('${esc(a.id)}')" style="color:#ff8080">🗑️ Hapus</button>
-                </div>
+                <b>+ Tambah Koleksi Baru</b>
+                <input id="at" placeholder="Judul koleksi baru">
+                <select id="acat">
+                  <option value="">Pilih kategori (default: kategori pertama)</option>
+                  ${categoriesList.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
+                </select>
+                <input type="file" id="afile" accept="image/*">
+                <input id="ad" placeholder="Deskripsi koleksi">
+                <button class="btn" onclick="addAsset()">Tambah &amp; Publish Koleksi</button>
+                <div id="amsg" class="msg"></div>
               </div>
-            `).join('')}
+
+              <h3 style="margin-top:16px;font-size:16px">Daftar RUPA Original (${listToRender.length})</h3>
+              ${listToRender.map(a => `
+                <div class="item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                    <b>${esc(a.title)}</b>
+                    <span class="badge ${a.status === 'published' ? '' : 'badge-draft'}">${esc((a.status || 'published').toUpperCase())}</span>
+                  </div>
+                  <div style="color:var(--muted);font-size:12px;margin-top:4px">${esc(a.description || '-')}</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+                    ${a.is_featured ? '<span class="meta-pill">⭐ Featured</span>' : ''}
+                    ${a.is_recommended ? '<span class="meta-pill">👍 Recommended</span>' : ''}
+                  </div>
+                  <div class="card-actions">
+                    <button class="pill pill-outline" onclick="toggleAssetFlag('${esc(a.id)}','is_featured',${Boolean(a.is_featured)})">${a.is_featured ? '⭐ Featured ON' : '☆ Featured'}</button>
+                    <button class="pill pill-outline" onclick="toggleAssetFlag('${esc(a.id)}','is_recommended',${Boolean(a.is_recommended)})">${a.is_recommended ? '👍 Reco ON' : '👍 Reco'}</button>
+                  </div>
+                  <div class="card-actions" style="margin-top:6px">
+                    <button class="pill pill-outline" onclick="togglePub('${esc(a.id)}','${esc(a.status)}')">${a.status === 'published' ? '⏸️ Unpublish' : '▶️ Publish'}</button>
+                    <button class="pill pill-outline" onclick="delAsset('${esc(a.id)}')" style="color:#ff8080">🗑️ Hapus</button>
+                  </div>
+                </div>
+              `).join('')}
+            ` : `
+              <h3 style="margin-top:16px;font-size:16px">Moderasi Karya Kreator (${adminCreatorAssets.length})</h3>
+              ${adminCreatorAssets.map(c => `
+                <div class="item">
+                  ${(c.thumbnail_url || c.preview_url) ? `<img src="${esc(c.thumbnail_url || c.preview_url)}" alt="${esc(c.title)}" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px">` : ''}
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                    <b>${esc(c.title)}</b>
+                    <span class="badge ${c.status === 'published' ? '' : 'badge-draft'}">${esc((c.status || 'published').toUpperCase())}</span>
+                  </div>
+                  <div style="color:var(--muted);font-size:12px;margin-top:4px">Oleh: <b>${esc(c.creator_display)}</b> • ${esc(c.category_name)}</div>
+                  <div class="card-actions">
+                    <button class="pill pill-outline" onclick="toggleCreatorPub('${esc(c.id)}','${esc(c.status)}')">${c.status === 'published' ? '⏸️ Unpublish' : '▶️ Publish'}</button>
+                    <button class="pill pill-outline" onclick="adminDelCreator('${esc(c.id)}')" style="color:#ff8080">🗑️ Hapus</button>
+                  </div>
+                </div>
+              `).join('') || '<div class="item" style="color:var(--muted);font-size:13px">Belum ada karya kreator yang masuk.</div>'}
+            `}
           </div>
         `;
+        window.setAdminTab = (tab) => {
+          adminTab = tab;
+          render();
+        };
       }
     }
 
@@ -3407,6 +3890,7 @@
       await saveProfile({ is_creator: true });
       profile.is_creator = true;
       showToast('✅ Akun Creator berhasil diaktifkan!');
+      await loadData();
       render();
     }
 
@@ -3647,6 +4131,34 @@
       render();
     }
 
+    async function toggleAssetFlag(id, field, currentVal) {
+      const nextVal = !currentVal;
+      const { error } = await sb.from('rupa_original_assets').update({ [field]: nextVal }).eq('id', id);
+      if (error) {
+        showToast('⚠️ Gagal memperbarui flag: ' + error.message);
+        return;
+      }
+      showToast(nextVal ? '✅ Ditandai sebagai unggulan!' : 'ℹ️ Status unggulan dilepas.');
+      await loadData();
+      render();
+    }
+
+    async function toggleCreatorPub(id, st) {
+      const nextStatus = st === 'published' ? 'draft' : 'published';
+      await sb.from('creator_assets').update({ status: nextStatus }).eq('id', id);
+      showToast(nextStatus === 'published' ? '▶️ Karya kreator dipublikasikan.' : '⏸️ Karya kreator di-draft.');
+      await loadData();
+      render();
+    }
+
+    async function adminDelCreator(id) {
+      if (!confirm('Hapus karya kreator ini secara permanen?')) return;
+      await sb.from('creator_assets').delete().eq('id', id);
+      showToast('🗑️ Karya kreator dihapus.');
+      await loadData();
+      render();
+    }
+
     function goAdmin() {
       curPage = 'admin';
       render();
@@ -3658,7 +4170,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js?v=8.1').then(reg => {
+      navigator.serviceWorker.register('/sw.js?v=8.2').then(reg => {
         reg.update().catch(() => {});
       }).catch(() => {});
     }
