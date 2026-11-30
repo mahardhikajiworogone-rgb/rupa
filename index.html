@@ -1742,7 +1742,7 @@
   </div>
 
   <script>
-    const APP_BUILD = 'v8-creator-credits-stats-ui';
+    const APP_BUILD = 'v8.1-rpc-download-sync';
     let sb = null;
     let user = null;
     let profile = null;
@@ -2407,10 +2407,22 @@
 
       render();
 
+      const pSource = target.source_type === 'creator' ? 'creator' : 'original';
       try {
-        const table = target.source_type === 'creator' ? 'creator_assets' : 'rupa_original_assets';
-        await sb.from(table).update({ download_count: nextCount }).eq('id', target.id);
-      } catch (e) {}
+        const { error: rpcErr } = await sb.rpc('increment_asset_download', {
+          p_asset_id: target.id,
+          p_source: pSource
+        });
+        if (rpcErr) {
+          const table = pSource === 'creator' ? 'creator_assets' : 'rupa_original_assets';
+          await sb.from(table).update({ download_count: nextCount }).eq('id', target.id);
+        }
+      } catch (e) {
+        try {
+          const table = pSource === 'creator' ? 'creator_assets' : 'rupa_original_assets';
+          await sb.from(table).update({ download_count: nextCount }).eq('id', target.id);
+        } catch (err) {}
+      }
     }
 
     function triggerBlobDownload(blob, filename) {
@@ -2831,7 +2843,7 @@
         </div>
         <div class="item">
           <b>📊 Statistik Unduhan &amp; Kredit Creator</b>
-          <p style="color:var(--muted);font-size:13px;margin-top:4px">Lihat jumlah favorit, total unduhan, dan nama pembuat karya langsung di setiap kartu koleksi!</p>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">Lihat jumlah favorit, total unduhan real-time, dan nama pembuat karya langsung di setiap kartu koleksi!</p>
         </div>
         <div class="item">
           <b>✂️ Fitur Unduh Pas Layar Aktif!</b>
@@ -3646,7 +3658,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js?v=8').then(reg => {
+      navigator.serviceWorker.register('/sw.js?v=8.1').then(reg => {
         reg.update().catch(() => {});
       }).catch(() => {});
     }
