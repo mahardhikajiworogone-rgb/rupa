@@ -1057,6 +1057,76 @@
       border-top: 1px solid var(--border-hairline);
     }
 
+    /* Post-Download Installation Guide Modal */
+    .guide-downloaded-banner {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      margin-bottom: 14px;
+    }
+
+    .guide-step-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .guide-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .guide-app-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .guide-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      margin: 12px 0 14px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .guide-checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     /* Profile Info Rows */
     .info-row {
       display: flex;
@@ -1262,9 +1332,14 @@
           <h2 style="font-size:21px; font-weight:800;">My Studio</h2>
           <p style="font-size:12.5px; color:var(--text-secondary);">Kelola folder koleksi & favorit Anda.</p>
         </div>
-        <button class="btn-primary" style="width:auto; padding:9px 14px; border-radius:999px;" onclick="createNewFolder()">
-          <i data-lucide="folder-plus" size="15"></i> Folder Baru
-        </button>
+        <div style="display:flex; gap:7px; align-items:center;">
+          <button class="btn-secondary" style="padding:9px 12px; border-radius:999px;" onclick="openInstallGuideModal('Wallpapers')" title="Panduan Cara Pasang">
+            <i data-lucide="book-open" size="14"></i> Cara Pasang
+          </button>
+          <button class="btn-primary" style="width:auto; padding:9px 14px; border-radius:999px;" onclick="createNewFolder()">
+            <i data-lucide="folder-plus" size="15"></i> Folder Baru
+          </button>
+        </div>
       </div>
 
       <div class="filter-scroll" id="studioFolderPills"></div>
@@ -1394,6 +1469,16 @@
           </div>
           <button class="btn-primary" style="width:auto; padding:8px 14px; border-radius:999px;" id="profileThemeBtn" onclick="toggleTheme()">
             <i data-lucide="moon" size="14"></i> Dark Mode
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; border-bottom:1px solid var(--border-hairline); margin-bottom:14px;">
+          <div>
+            <div style="font-size:14px; font-weight:700;">Panduan Pasang Otomatis</div>
+            <div style="font-size:11.5px; color:var(--text-secondary);">Tampilkan cara pasang setelah unduh</div>
+          </div>
+          <button class="btn-secondary selected-accent" style="width:auto; padding:8px 14px; border-radius:999px;" id="profileAutoGuideBtn" onclick="toggleAutoInstallGuide()">
+            <i data-lucide="bell-ring" size="14"></i> Aktif
           </button>
         </div>
 
@@ -1649,6 +1734,56 @@
       <button class="btn-primary" id="previewDownloadBtn">
         <i data-lucide="download" size="15"></i>
         <span>Unduh Paket Sekarang</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PANDUAN CARA PASANG OTOMATIS ==================== -->
+  <div id="installGuideModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('installGuideModal')">
+    <div class="modal-sheet">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div style="width:36px; height:36px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; border:1px solid var(--accent-border);">
+            <i data-lucide="smartphone" size="18"></i>
+          </div>
+          <div>
+            <h2 style="font-size:17.5px; font-weight:800; line-height:1.15;">Panduan Cara Pasang</h2>
+            <p style="font-size:11.5px; color:var(--text-secondary);">Langkah menerapkan koleksi di HP Anda</p>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('installGuideModal')"><i data-lucide="x" size="18"></i></button>
+      </div>
+
+      <!-- Downloaded Item Banner (shown when triggered right after download) -->
+      <div id="guideDownloadedBanner" class="guide-downloaded-banner" style="display:none;">
+        <i data-lucide="check-circle-2" size="20" style="color:var(--accent); flex-shrink:0;"></i>
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:11px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.03em;">Unduhan Tersimpan di Folder Download</div>
+          <div id="guideDownloadedTitle" style="font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Judul Koleksi</div>
+        </div>
+      </div>
+
+      <!-- Category Quick Switcher inside Guide -->
+      <div class="filter-scroll" id="guideCategoryChips" style="margin-bottom:12px;">
+        <button class="chip-btn" data-guide-cat="Wallpapers" onclick="switchGuideCategory('Wallpapers')">Wallpapers</button>
+        <button class="chip-btn" data-guide-cat="Lock Screen" onclick="switchGuideCategory('Lock Screen')">Lock Screen</button>
+        <button class="chip-btn" data-guide-cat="Icon Packs" onclick="switchGuideCategory('Icon Packs')">Icon Packs</button>
+        <button class="chip-btn" data-guide-cat="Themes" onclick="switchGuideCategory('Themes')">Themes</button>
+        <button class="chip-btn" data-guide-cat="Widget" onclick="switchGuideCategory('Widget')">Widget</button>
+      </div>
+
+      <!-- Dynamic Guide Content -->
+      <div id="installGuideBody"></div>
+
+      <!-- Mute Auto-Popup Checkbox -->
+      <label class="guide-checkbox-row">
+        <input type="checkbox" id="muteInstallGuideCheckbox" onchange="setAutoInstallGuide(!this.checked)" />
+        <span>Jangan tampilkan pop-up ini otomatis setelah mengunduh</span>
+      </label>
+
+      <button class="btn-primary" onclick="closeModal('installGuideModal')">
+        <i data-lucide="check" size="16"></i>
+        <span>Mengerti, Selesai</span>
       </button>
     </div>
   </div>
@@ -2065,6 +2200,151 @@
       renderCreatorStats();
     }
 
+    /* ==================== PANDUAN CARA PASANG OTOMATIS ==================== */
+    const installGuidesData = {
+      "Wallpapers": {
+        badge: "Tanpa Launcher • Langsung via Galeri",
+        badgeClass: "",
+        summary: "File wallpaper beresolusi 1600×720 HD+ (20:9) siap langsung diterapkan menggunakan Galeri bawaan HP tanpa aplikasi tambahan.",
+        apps: ["Galeri Bawaan HP", "Google Photos"],
+        steps: [
+          "Buka aplikasi <strong>Galeri</strong> atau <strong>Google Photos</strong> di smartphone Anda, lalu masuk ke folder <strong>Download</strong>.",
+          "Pilih gambar wallpaper yang baru saja selesai diunduh dari RUPA.",
+          "Ketuk menu <strong>Lainnya (⋮)</strong> atau <strong>Gunakan sebagai</strong> → pilih <strong>Wallpaper</strong> → terapkan pada <strong>Layar Utama</strong>."
+        ]
+      },
+      "Lock Screen": {
+        badge: "Tanpa Launcher • Khusus Layar Kunci",
+        badgeClass: "",
+        summary: "Komposisi visual telah disesuaikan agar posisi jam dan notifikasi layar kunci tetap terbaca jelas.",
+        apps: ["Galeri Bawaan HP", "Pengaturan Layar Kunci"],
+        steps: [
+          "Buka folder <strong>Download</strong> melalui aplikasi <strong>Galeri</strong> atau <strong>File Manager</strong>.",
+          "Pilih gambar layar kunci yang baru Anda unduh.",
+          "Ketuk <strong>Atur sebagai Wallpaper</strong> lalu pilih opsi <strong>Layar Kunci (Lock Screen)</strong>."
+        ]
+      },
+      "Icon Packs": {
+        badge: "2 Opsi: Tanpa Launcher atau Nova/Lawnchair",
+        badgeClass: "badge-neutral",
+        summary: "Anda bisa mengganti ikon satu per satu di launcher bawaan memakai Shortcut Maker, atau menerapkannya sekaligus lewat launcher kustom.",
+        apps: ["Shortcut Maker (Tanpa Launcher)", "X Icon Changer", "Nova Launcher", "Lawnchair"],
+        steps: [
+          "Buka <strong>File Manager</strong> → folder <strong>Download</strong> untuk memastikan file ikon sudah tersimpan (ekstrak jika berbentuk ZIP).",
+          "<strong>Tanpa Ganti Launcher:</strong> Buka aplikasi <strong>Shortcut Maker</strong> atau <strong>X Icon Changer</strong>, pilih aplikasi tujuan, lalu ganti ikonnya dengan gambar unduhan.",
+          "<strong>Dengan Launcher Kustom:</strong> Pada <strong>Nova Launcher</strong> / <strong>Lawnchair</strong>, tekan tahan ikon di layar utama → <strong>Edit</strong> → pilih gambar dari Galeri."
+        ]
+      },
+      "Themes": {
+        badge: "Disarankan Pakai Launcher Kustom",
+        badgeClass: "badge-warning",
+        summary: "Theme Store bawaan HP umumnya membatasi tema pihak ketiga. Gunakan launcher ringan agar wallpaper, ikon, dan grid layar menyatu penuh.",
+        apps: ["Nova Launcher", "Smart Launcher 6", "Lawnchair"],
+        steps: [
+          "Pasang terlebih dahulu aset latar belakang dari folder <strong>Download</strong> sebagai <strong>Wallpaper Layar Utama</strong>.",
+          "Buka <strong>Nova Launcher</strong> atau <strong>Smart Launcher</strong> sebagai layar utama default HP Anda.",
+          "Atur tata letak grid (disarankan <strong>4×6</strong> atau <strong>5×6</strong> untuk rasio 20:9) dan terapkan paket ikon yang sesuai."
+        ]
+      },
+      "Widget": {
+        badge: "Butuh Aplikasi KWGT Widget",
+        badgeClass: "badge-warning",
+        summary: "Aset widget dipasang dengan menambahkannya melalui widget kosong pada layar utama.",
+        apps: ["KWGT Kustom Widget Maker"],
+        steps: [
+          "Pastikan aplikasi <strong>KWGT Kustom Widget Maker</strong> sudah terpasang dari Play Store.",
+          "Tekan tahan area kosong di layar utama HP → pilih menu <strong>Widget</strong> → seret kotak <strong>KWGT</strong> ke layar.",
+          "Ketuk widget kosong tersebut, pilih <strong>Import / Tambah Gambar</strong>, lalu arahkan ke file di folder <strong>Download</strong>."
+        ]
+      }
+    };
+
+    function getNormalizedGuideCategory(category) {
+      if (category === "Homescreen" || category === "Aesthetic Collection") return "Themes";
+      return installGuidesData[category] ? category : "Wallpapers";
+    }
+
+    function isAutoInstallGuideEnabled() {
+      return localStorage.getItem("rupa_auto_install_guide") !== "false";
+    }
+
+    function syncAutoGuidePreferenceUI() {
+      const enabled = isAutoInstallGuideEnabled();
+      const cb = document.getElementById("muteInstallGuideCheckbox");
+      if (cb) cb.checked = !enabled;
+
+      const btn = document.getElementById("profileAutoGuideBtn");
+      if (btn) {
+        btn.classList.toggle("selected-accent", enabled);
+        btn.innerHTML = enabled
+          ? `<i data-lucide="bell-ring" size="14"></i> Aktif`
+          : `<i data-lucide="bell-off" size="14"></i> Nonaktif`;
+      }
+    }
+
+    function setAutoInstallGuide(enabled) {
+      localStorage.setItem("rupa_auto_install_guide", enabled ? "true" : "false");
+      syncAutoGuidePreferenceUI();
+      lucide.createIcons();
+      showToast(enabled ? "Panduan pasang otomatis diaktifkan" : "Pop-up otomatis dinonaktifkan");
+    }
+
+    function toggleAutoInstallGuide() {
+      setAutoInstallGuide(!isAutoInstallGuideEnabled());
+    }
+
+    function switchGuideCategory(category) {
+      renderInstallGuideBody(category);
+    }
+
+    function renderInstallGuideBody(category) {
+      const normCat = getNormalizedGuideCategory(category);
+      const data = installGuidesData[normCat];
+
+      document.querySelectorAll("#guideCategoryChips .chip-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-guide-cat") === normCat);
+      });
+
+      const bodyEl = document.getElementById("installGuideBody");
+      bodyEl.innerHTML = `
+        <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <span class="badge-pill ${data.badgeClass}">
+            <i data-lucide="info" size="12"></i> ${data.badge}
+          </span>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.5; margin-bottom:12px;">
+          ${data.summary}
+        </p>
+        ${data.steps.map((stepText, idx) => `
+          <div class="guide-step-card">
+            <div class="guide-step-num">${idx + 1}</div>
+            <div style="font-size:12.5px; line-height:1.5; color:var(--text-primary);">${stepText}</div>
+          </div>
+        `).join("")}
+        <div style="margin-top:10px;">
+          <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary);">Aplikasi Pendukung yang Direkomendasikan:</div>
+          <div class="guide-app-chips">
+            ${data.apps.map(app => `<span class="badge-pill badge-neutral"><i data-lucide="check-circle" size="11" style="color:var(--accent)"></i> ${app}</span>`).join("")}
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function openInstallGuideModal(category, downloadedItemTitle = null) {
+      const banner = document.getElementById("guideDownloadedBanner");
+      if (downloadedItemTitle) {
+        banner.style.display = "flex";
+        document.getElementById("guideDownloadedTitle").textContent = `${downloadedItemTitle} (${category})`;
+      } else {
+        banner.style.display = "none";
+      }
+      syncAutoGuidePreferenceUI();
+      renderInstallGuideBody(category);
+      document.getElementById("installGuideModal").classList.add("open");
+      lucide.createIcons();
+    }
+
     function downloadPack(id) {
       const item = catalogItems.find(x => x.id === id);
       if (!item) return;
@@ -2075,9 +2355,21 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast(`Mengunduh paket: ${getActionButtonLabel(item.category)}`);
+
+      // Close preview modal if open
+      closeModal("previewModal");
+
       renderExplore();
       renderCreatorStats();
+
+      if (isAutoInstallGuideEnabled()) {
+        showToast(`Unduhan dimulai: ${item.title}`);
+        setTimeout(() => {
+          openInstallGuideModal(item.category, item.title);
+        }, 280);
+      } else {
+        showToast(`Mengunduh: ${item.title} (Cek "Cara Pasang" di My Studio)`);
+      }
     }
 
     function openPreview(id) {
@@ -2451,6 +2743,7 @@
 
     // Initialize preferences, profile, dropzones, icons & views
     applySavedPreferences();
+    syncAutoGuidePreferenceUI();
     loadUserProfile();
     setupDropzone("creatorDropzone", "creatorFileInput", handleCreatorFile);
     setupDropzone("adminDropzone", "adminFileInput", handleAdminFile);
