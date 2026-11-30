@@ -355,13 +355,14 @@
       padding: 2.5px;
       background: linear-gradient(135deg, var(--accent), rgba(148, 163, 184, 0.35));
       flex-shrink: 0;
+      position: relative;
     }
 
     .avatar-img {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      object-fit: cover;
+      overflow: hidden;
       background: var(--surface-solid);
       display: flex;
       align-items: center;
@@ -369,6 +370,35 @@
       font-weight: 800;
       font-size: 18px;
       color: var(--accent);
+    }
+
+    .avatar-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-camera-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 2.5px solid var(--surface-solid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .avatar-camera-badge:hover {
+      transform: scale(1.08);
     }
 
     /* Device Card */
@@ -755,6 +785,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
     .catalog-actions {
@@ -999,6 +1030,25 @@
       border-top: 1px solid var(--border-hairline);
     }
 
+    /* Profile Info Rows */
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 13px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-row:first-child {
+      padding-top: 0;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1064,12 +1114,12 @@
     <!-- ==================== VIEW 1: HOME ==================== -->
     <main id="view-home" class="main-view active">
       <div class="home-hero-user">
-        <div class="avatar-ring">
-          <div class="avatar-img">MP</div>
+        <div class="avatar-ring" style="cursor:pointer;" onclick="switchTab('profile')" title="Lihat Profil">
+          <div class="avatar-img" id="homeAvatarImg">MP</div>
         </div>
         <div>
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-            <strong style="font-size:16px;">Mr.Paijo</strong>
+            <strong style="font-size:16px;" id="homeUserName">Mr.Paijo</strong>
             <span class="badge-pill"><i data-lucide="shield" size="11"></i> ROLE: ADMIN</span>
           </div>
           <p style="font-size:12.5px; color:var(--text-secondary);">Temukan tampilan baru untuk smartphone Anda.</p>
@@ -1216,15 +1266,15 @@
           <h2 style="font-size:21px; font-weight:800;">Creator Studio</h2>
           <span class="badge-pill"><i data-lucide="badge-check" size="13"></i> Verified</span>
         </div>
-        <button class="btn-secondary" style="border-radius:999px;" onclick="showToast('Membuka Profil Publik @adminsiapgas')">
+        <button class="btn-secondary" style="border-radius:999px;" onclick="showToast('Membuka Profil Publik ' + userProfile.handle)">
           <i data-lucide="eye" size="14"></i> Profil Publik
         </button>
       </div>
 
       <div class="glass-card" style="display:flex; align-items:center; justify-content:space-between;">
         <div>
-          <div style="font-size:16px; font-weight:800;">Mr.Paijo</div>
-          <div style="font-size:12px; color:var(--text-secondary);">Creator RUPA • @adminsiapgas</div>
+          <div style="font-size:16px; font-weight:800;" id="creatorProfileName">Mr.Paijo</div>
+          <div style="font-size:12px; color:var(--text-secondary);" id="creatorProfileHandle">Creator RUPA • @adminsiapgas</div>
         </div>
         <div style="display:flex; gap:8px;">
           <span class="badge-pill badge-neutral"><i data-lucide="heart" size="12" style="color:#F43F5E"></i> <span id="creatorTotalLikes">0</span></span>
@@ -1283,17 +1333,20 @@
     <!-- ==================== VIEW 5: PROFILE & ADMIN ==================== -->
     <main id="view-profile" class="main-view">
       <div class="glass-card" style="text-align:center;">
-        <div class="avatar-ring" style="width:82px; height:82px; margin:0 auto 12px;">
-          <div class="avatar-img" style="font-size:26px;">MP</div>
+        <div class="avatar-ring" style="width:86px; height:86px; margin:0 auto 12px; cursor:pointer;" onclick="openEditProfileModal(true)" title="Klik untuk ganti foto profil">
+          <div class="avatar-img" id="profileAvatarImg" style="font-size:28px;">MP</div>
+          <div class="avatar-camera-badge" title="Ganti Foto Profil">
+            <i data-lucide="camera" size="14"></i>
+          </div>
         </div>
-        <h2 style="font-size:19px; font-weight:800;">Mr.Paijo</h2>
-        <p style="font-size:12px; color:var(--text-secondary); margin:3px 0 4px;">adminsiapgas@rupa.id • ROLE: ADMIN</p>
-        <p style="font-size:12.5px; color:var(--accent); font-weight:700; margin-bottom:14px;">Live Is Begin</p>
+        <h2 style="font-size:19px; font-weight:800;" id="profileUserName">Mr.Paijo</h2>
+        <p style="font-size:12px; color:var(--text-secondary); margin:3px 0 4px;" id="profileEmailRole">adminsiapgas@rupa.id • ROLE: ADMIN</p>
+        <p style="font-size:12.5px; color:var(--accent); font-weight:700; margin-bottom:14px;" id="profileBio">Live Is Begin</p>
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
           <button class="btn-primary" style="width:auto; padding:9px 15px; border-radius:999px;" onclick="openAdminModal()">
             <i data-lucide="shield-check" size="15"></i> Buka Admin Dashboard
           </button>
-          <button class="btn-secondary" style="border-radius:999px;" onclick="showToast('Profil siap diedit')">
+          <button class="btn-secondary" style="border-radius:999px;" onclick="openEditProfileModal(false)">
             <i data-lucide="edit-3" size="14"></i> Edit Profil
           </button>
         </div>
@@ -1335,10 +1388,30 @@
       </div>
 
       <!-- Informasi Akun -->
+      <div class="section-header">
+        <div class="section-title">
+          <i data-lucide="user-check" size="16" style="color:var(--accent)"></i>
+          <span>Informasi Akun</span>
+        </div>
+        <button class="section-link" onclick="openEditProfileModal(false)">Ubah</button>
+      </div>
       <div class="glass-card">
-        <div style="font-size:13px; margin-bottom:8px;"><strong>Email:</strong> <span style="color:var(--text-secondary)">adminsiapgas@rupa.id</span></div>
-        <div style="font-size:13px; margin-bottom:8px;"><strong>Kota:</strong> <span style="color:var(--text-secondary)">Sukoharjo</span></div>
-        <div style="font-size:13px;"><strong>No. HP:</strong> <span style="color:var(--text-secondary)">-</span></div>
+        <div class="info-row">
+          <strong style="color:var(--text-secondary);">Username</strong>
+          <span id="infoHandle" style="font-weight:700;">@adminsiapgas</span>
+        </div>
+        <div class="info-row">
+          <strong style="color:var(--text-secondary);">Email</strong>
+          <span id="infoEmail">adminsiapgas@rupa.id</span>
+        </div>
+        <div class="info-row">
+          <strong style="color:var(--text-secondary);">Kota</strong>
+          <span id="infoCity">Sukoharjo</span>
+        </div>
+        <div class="info-row">
+          <strong style="color:var(--text-secondary);">No. HP</strong>
+          <span id="infoPhone">-</span>
+        </div>
       </div>
     </main>
 
@@ -1365,6 +1438,80 @@
         <span>Profile</span>
       </button>
     </nav>
+  </div>
+
+  <!-- ==================== MODAL: EDIT PROFIL & FOTO ==================== -->
+  <div id="editProfileModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editProfileModal')">
+    <div class="modal-sheet">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div style="width:34px; height:34px; border-radius:11px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; border:1px solid var(--accent-border);">
+            <i data-lucide="user-cog" size="18"></i>
+          </div>
+          <div>
+            <h2 style="font-size:18px; font-weight:800; line-height:1.15;">Edit Profil</h2>
+            <p style="font-size:11.5px; color:var(--text-secondary);">Perbarui foto & informasi akun Anda</p>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('editProfileModal')"><i data-lucide="x" size="18"></i></button>
+      </div>
+
+      <!-- Avatar Picker inside Modal -->
+      <div class="glass-card" style="padding:14px; text-align:center;">
+        <div class="avatar-ring" style="width:88px; height:88px; margin:0 auto 12px; cursor:pointer;" onclick="document.getElementById('avatarFileInput').click()">
+          <div class="avatar-img" id="editAvatarPreview" style="font-size:28px;">MP</div>
+          <div class="avatar-camera-badge">
+            <i data-lucide="camera" size="14"></i>
+          </div>
+        </div>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarFileChange(this)" />
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" style="border-radius:999px;" onclick="document.getElementById('avatarFileInput').click()">
+            <i data-lucide="image-plus" size="14"></i> Pilih Foto Profil
+          </button>
+          <button type="button" class="btn-danger" id="removeAvatarBtn" style="border-radius:999px;" onclick="removeDraftAvatar()">
+            <i data-lucide="trash-2" size="14"></i> Hapus Foto
+          </button>
+        </div>
+        <p style="font-size:11px; color:var(--text-secondary); margin-top:8px;">Mendukung JPG, PNG, & WEBP (otomatis disesuaikan ukuran optimal)</p>
+      </div>
+
+      <!-- Profile Form Fields -->
+      <div class="form-group">
+        <label class="form-label">Nama Tampilan</label>
+        <input type="text" id="editNameInput" class="form-control" placeholder="Masukkan nama lengkap" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username Kreator</label>
+        <input type="text" id="editHandleInput" class="form-control" placeholder="@username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio / Tagline</label>
+        <input type="text" id="editBioInput" class="form-control" placeholder="Tulis bio singkat Anda" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="editEmailInput" class="form-control" placeholder="email@domain.com" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Kota</label>
+          <input type="text" id="editCityInput" class="form-control" placeholder="Kota asal" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. HP</label>
+          <input type="tel" id="editPhoneInput" class="form-control" placeholder="08xxxxxxxxxx" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1.4fr; gap:8px; margin-top:6px;">
+        <button type="button" class="btn-secondary" onclick="closeModal('editProfileModal')">Batal</button>
+        <button type="button" class="btn-primary" onclick="saveProfileChanges()">
+          <i data-lucide="check" size="15"></i>
+          <span>Simpan Perubahan</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODAL: ADMIN DASHBOARD ==================== -->
@@ -1485,6 +1632,176 @@
     const svgGoldPack = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="#090B10"/><g stroke="#F59E0B" stroke-width="3" fill="#18181B"><rect x="90" y="65" width="120" height="120" rx="26"/><rect x="255" y="65" width="120" height="120" rx="26"/><rect x="420" y="65" width="120" height="120" rx="26"/><rect x="585" y="65" width="120" height="120" rx="26"/><rect x="90" y="215" width="120" height="120" rx="26"/><rect x="255" y="215" width="120" height="120" rx="26"/><rect x="420" y="215" width="120" height="120" rx="26"/><rect x="585" y="215" width="120" height="120" rx="26"/></g><circle cx="150" cy="125" r="24" fill="none" stroke="#FBBF24" stroke-width="4"/><polygon points="315,98 342,148 288,148" fill="none" stroke="#FBBF24" stroke-width="4"/><rect x="456" y="101" width="48" height="48" rx="10" fill="none" stroke="#FBBF24" stroke-width="4"/></svg>`);
     const svgLawu = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E1B4B"/><stop offset="60%" stop-color="#312E81"/><stop offset="100%" stop-color="#090B10"/></linearGradient></defs><rect width="800" height="400" fill="url(#g2)"/><polygon points="120,360 360,115 610,360" fill="#1E293B"/><polygon points="330,360 540,145 760,360" fill="#0F172A"/></svg>`);
 
+    /* ==================== USER PROFILE STATE & PERSISTENCE ==================== */
+    const defaultProfile = {
+      name: "Mr.Paijo",
+      handle: "@adminsiapgas",
+      bio: "Live Is Begin",
+      email: "adminsiapgas@rupa.id",
+      city: "Sukoharjo",
+      phone: "-",
+      role: "ADMIN",
+      avatar: ""
+    };
+
+    let userProfile = { ...defaultProfile };
+    let draftAvatarDataUrl = "";
+
+    function loadUserProfile() {
+      try {
+        const saved = localStorage.getItem("rupa_user_profile");
+        if (saved) {
+          userProfile = { ...defaultProfile, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn("Gagal memuat profil tersimpan:", e);
+      }
+      syncProfileUI();
+    }
+
+    function getInitials(name) {
+      const cleaned = (name || "MP").replace(/[^a-zA-Z0-9\s]/g, " ").trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (!parts.length) return "MP";
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function renderAvatarSlot(elId, avatarSrc, name) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (avatarSrc) {
+        el.innerHTML = `<img src="${avatarSrc}" alt="${name}" />`;
+      } else {
+        el.textContent = getInitials(name);
+      }
+    }
+
+    function syncProfileUI() {
+      // Home view
+      document.getElementById("homeUserName").textContent = userProfile.name;
+      renderAvatarSlot("homeAvatarImg", userProfile.avatar, userProfile.name);
+
+      // Creator Studio view
+      document.getElementById("creatorProfileName").textContent = userProfile.name;
+      document.getElementById("creatorProfileHandle").textContent = `Creator RUPA • ${userProfile.handle}`;
+
+      // Profile view
+      renderAvatarSlot("profileAvatarImg", userProfile.avatar, userProfile.name);
+      document.getElementById("profileUserName").textContent = userProfile.name;
+      document.getElementById("profileEmailRole").textContent = `${userProfile.email} • ROLE: ${userProfile.role}`;
+      document.getElementById("profileBio").textContent = userProfile.bio || "Creator & Kurator RUPA";
+      document.getElementById("infoHandle").textContent = userProfile.handle;
+      document.getElementById("infoEmail").textContent = userProfile.email;
+      document.getElementById("infoCity").textContent = userProfile.city || "-";
+      document.getElementById("infoPhone").textContent = userProfile.phone || "-";
+    }
+
+    function openEditProfileModal(triggerPhotoPicker = false) {
+      draftAvatarDataUrl = userProfile.avatar || "";
+      document.getElementById("editNameInput").value = userProfile.name;
+      document.getElementById("editHandleInput").value = userProfile.handle;
+      document.getElementById("editBioInput").value = userProfile.bio;
+      document.getElementById("editEmailInput").value = userProfile.email;
+      document.getElementById("editCityInput").value = userProfile.city === "-" ? "" : userProfile.city;
+      document.getElementById("editPhoneInput").value = userProfile.phone === "-" ? "" : userProfile.phone;
+
+      renderAvatarSlot("editAvatarPreview", draftAvatarDataUrl, userProfile.name);
+      document.getElementById("removeAvatarBtn").style.display = draftAvatarDataUrl ? "inline-flex" : "none";
+      document.getElementById("editProfileModal").classList.add("open");
+
+      if (triggerPhotoPicker) {
+        setTimeout(() => document.getElementById("avatarFileInput").click(), 160);
+      }
+    }
+
+    // Center-crop & resize image to 256x256 JPEG so localStorage never overflows
+    function resizeImageToSquareDataUrl(file, size, callback) {
+      const reader = new FileReader();
+      reader.onload = function (event) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          callback(canvas.toDataURL("image/jpeg", 0.86));
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAvatarFileChange(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      resizeImageToSquareDataUrl(file, 256, (resizedDataUrl) => {
+        draftAvatarDataUrl = resizedDataUrl;
+        const currentName = document.getElementById("editNameInput").value.trim() || userProfile.name;
+        renderAvatarSlot("editAvatarPreview", draftAvatarDataUrl, currentName);
+        document.getElementById("removeAvatarBtn").style.display = "inline-flex";
+        showToast("Foto profil siap disimpan");
+      });
+      input.value = "";
+    }
+
+    function removeDraftAvatar() {
+      draftAvatarDataUrl = "";
+      const currentName = document.getElementById("editNameInput").value.trim() || userProfile.name;
+      renderAvatarSlot("editAvatarPreview", "", currentName);
+      document.getElementById("removeAvatarBtn").style.display = "none";
+      showToast("Foto dihapus, kembali ke inisial");
+    }
+
+    function saveProfileChanges() {
+      const newName = document.getElementById("editNameInput").value.trim();
+      if (!newName) {
+        showToast("Nama tampilan tidak boleh kosong");
+        return;
+      }
+
+      let rawHandle = document.getElementById("editHandleInput").value.trim() || "@adminsiapgas";
+      if (!rawHandle.startsWith("@")) rawHandle = "@" + rawHandle;
+
+      const oldHandle = userProfile.handle;
+      userProfile = {
+        ...userProfile,
+        name: newName,
+        handle: rawHandle,
+        bio: document.getElementById("editBioInput").value.trim() || "Live Is Begin",
+        email: document.getElementById("editEmailInput").value.trim() || "adminsiapgas@rupa.id",
+        city: document.getElementById("editCityInput").value.trim() || "-",
+        phone: document.getElementById("editPhoneInput").value.trim() || "-",
+        avatar: draftAvatarDataUrl
+      };
+
+      // Update creator handle on existing creator items
+      catalogItems.forEach(item => {
+        if (item.source === "creator" && item.author === oldHandle) {
+          item.author = userProfile.handle;
+        }
+      });
+
+      try {
+        localStorage.setItem("rupa_user_profile", JSON.stringify(userProfile));
+      } catch (e) {
+        showToast("Profil diperbarui (penyimpanan penuh)");
+      }
+
+      syncProfileUI();
+      renderExplore();
+      renderCreatorWorks();
+      closeModal("editProfileModal");
+      showToast("Profil & foto berhasil diperbarui!");
+    }
+
+    /* ==================== CATALOG & APP DATA ==================== */
     let catalogItems = [
       {
         id: 1,
@@ -1640,6 +1957,11 @@
         const isSaved = savedIds.includes(item.id);
         const isFav = favoriteIds.includes(item.id);
         const ctaText = getActionButtonLabel(item.category);
+        const isCurrentUser = item.source === "creator" && item.author === userProfile.handle;
+        const miniAvatarHtml = (isCurrentUser && userProfile.avatar)
+          ? `<img src="${userProfile.avatar}" style="width:100%; height:100%; object-fit:cover;" />`
+          : item.author.replace('@','')[0].toUpperCase();
+
         return `
           <div class="catalog-card">
             <div class="catalog-media">
@@ -1663,7 +1985,7 @@
               <div class="catalog-desc">${item.desc}</div>
               <div class="creator-meta-row">
                 <div class="creator-handle">
-                  <div class="mini-avatar">${item.author.replace('@','')[0].toUpperCase()}</div>
+                  <div class="mini-avatar">${miniAvatarHtml}</div>
                   <span>${item.author}</span>
                 </div>
                 <div style="font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:8px;">
@@ -1872,7 +2194,7 @@
         desc,
         category,
         source: "creator",
-        author: "@adminsiapgas",
+        author: userProfile.handle,
         likes: 0,
         downloads: 0,
         published: true,
@@ -2100,8 +2422,9 @@
       lucide.createIcons();
     }
 
-    // Initialize preferences, dropzones, icons & views
+    // Initialize preferences, profile, dropzones, icons & views
     applySavedPreferences();
+    loadUserProfile();
     setupDropzone("creatorDropzone", "creatorFileInput", handleCreatorFile);
     setupDropzone("adminDropzone", "adminFileInput", handleAdminFile);
     lucide.createIcons();
