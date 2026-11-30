@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>RUPA — Personalisasi Tanpa Batas</title>
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" id="metaThemeColor" content="#000000">
@@ -1047,6 +1050,7 @@
   </div>
 
   <script>
+    const APP_BUILD = 'v4-model-translator';
     let sb = null;
     let user = null;
     let profile = null;
@@ -1225,10 +1229,31 @@
       'KL8': 'TECNO Pova 6 Pro 5G'
     };
 
+    function extractCodeToken(text) {
+      if (!text) return '';
+      const str = String(text).trim();
+      const patterns = [
+        /\b(RMX\d{4}[A-Z]?)\b/i,
+        /\b(SM-[A-Z0-9]+)\b/i,
+        /\b(CPH\d{4})\b/i,
+        /\b(V2\d{3}[A-Z]?)\b/i,
+        /\b(I2\d{3}[A-Z]?)\b/i,
+        /\b(X6\d{3}[A-Z]?)\b/i,
+        /\b(2[2-5]\d{2}[A-Z0-9]{5,7})\b/i,
+        /\b(Pixel\s?[0-9a-zA-Z ]{1,12})\b/i
+      ];
+      for (const rx of patterns) {
+        const m = str.match(rx);
+        if (m && m[1]) return m[1].trim();
+      }
+      return '';
+    }
+
     function mapModelCode(code) {
       if (!code) return '';
       const raw = String(code).trim();
-      const upper = raw.toUpperCase();
+      const extracted = extractCodeToken(raw) || raw;
+      const upper = extracted.toUpperCase();
 
       if (MODEL_DICTIONARY[upper]) return MODEL_DICTIONARY[upper];
 
@@ -1275,24 +1300,6 @@
       return ratio.toFixed(2) + ':1';
     }
 
-    function extractRawModelFromUA(ua) {
-      const patterns = [
-        /(RMX\d{4}[A-Z]?)/i,
-        /(SM-[A-Z0-9]+)/i,
-        /(CPH\d{4})/i,
-        /(V2\d{3}[A-Z]?)/i,
-        /(I2\d{3}[A-Z]?)/i,
-        /(X6\d{3}[A-Z]?)/i,
-        /(2[2-5]\d{2}[A-Z0-9]{5,7})/i,
-        /(Pixel\s?[0-9a-zA-Z ]{1,12})/i
-      ];
-      for (const rx of patterns) {
-        const m = ua.match(rx);
-        if (m && m[1]) return m[1].trim();
-      }
-      return '';
-    }
-
     function getDeviceSpecs() {
       const rawDpr = window.devicePixelRatio || 1;
       const dpr = Number(rawDpr.toFixed(2));
@@ -1318,7 +1325,7 @@
 
       const savedDev = localStorage.getItem('rupa_device_name');
       const ua = navigator.userAgent || '';
-      const rawCode = detectedHwModel || extractRawModelFromUA(ua);
+      const rawCode = extractCodeToken(detectedHwModel) || extractCodeToken(ua) || detectedHwModel;
 
       let name = savedDev || '';
       let isManual = Boolean(savedDev);
@@ -1378,7 +1385,7 @@
         if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
           const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
           if (hints && hints.model) {
-            detectedHwModel = hints.model;
+            detectedHwModel = String(hints.model).trim();
             if (curPage === 'home' && !document.getElementById('appPage').classList.contains('hidden')) {
               render();
             }
@@ -1762,7 +1769,7 @@
       const sourceLabel = a.source_type === 'creator' ? 'Creator' : 'Original';
       const imgHtml = img
         ? `<div class="asset-preview-wrap" onclick="openPreview('${esc(a.id)}')">
-            <img src="${esc(img)}" alt="${esc(a.title)}" loading="lazy" onerror="this.parentElement.innerHTML='<div style=\'width:100%;height:150px;background:linear-gradient(135deg,#27272a,#52525b,#18181b);display:flex;align-items:center;justify-content:center;font-size:32px\'>🖼️</div>'">
+            <img src="${esc(img)}" alt="${esc(a.title)}" loading="lazy" onerror="this.parentElement.innerHTML='<div style=\\'width:100%;height:150px;background:linear-gradient(135deg,#27272a,#52525b,#18181b);display:flex;align-items:center;justify-content:center;font-size:32px\\'>🖼️</div>'">
             <span class="asset-tag">${esc(sourceLabel)}</span>
            </div>`
         : `<div class="asset-preview-wrap" onclick="openPreview('${esc(a.id)}')" style="height:145px;background:linear-gradient(135deg,#27272a,#52525b,#18181b);display:flex;align-items:center;justify-content:center;font-size:32px">
@@ -2391,7 +2398,9 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js?v=5').catch(() => {});
+      navigator.serviceWorker.register('/sw.js?v=6').then(reg => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
     }
     init();
   </script>
