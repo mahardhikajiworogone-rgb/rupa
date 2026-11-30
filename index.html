@@ -512,13 +512,14 @@
     }
 
     .qcard {
-      background: linear-gradient(180deg, #171717, #0a0a0a);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #18181b, #0c0c0e);
+      border: 1px solid #303036;
       border-radius: 16px;
       padding: 14px 6px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .qcard:hover {
@@ -528,12 +529,27 @@
 
     body.light .qcard {
       background: var(--surface);
+      border-color: var(--border);
       box-shadow: var(--shadow);
     }
 
-    .qicon {
-      font-size: 28px;
+    .qicon-box {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
       color: var(--text);
+    }
+
+    body.light .qicon-box {
+      background: var(--surface-2);
+      border-color: var(--border);
     }
 
     .qcard b {
@@ -549,6 +565,7 @@
       margin-top: 2px;
     }
 
+    /* KOLEKSI UNGGULAN - ENHANCED METALLIC & OBSIDIAN CARDS */
     .feat2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -557,63 +574,145 @@
     }
 
     .feat {
-      border-radius: 16px;
-      padding: 16px;
-      min-height: 128px;
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 144px;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: flex-end;
-      border: 1px solid #444444;
       position: relative;
       overflow: hidden;
       cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .feat:active {
+      transform: scale(0.98);
     }
 
     .feat1 {
-      background: linear-gradient(135deg, #d4d4d8, #52525b 45%, #18181b 85%);
+      background:
+        radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.55), transparent 48%),
+        linear-gradient(145deg, #b4b4bc 0%, #52525b 50%, #27272a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 26px rgba(0, 0, 0, 0.55);
     }
 
     .feat2b {
-      background: linear-gradient(135deg, #09090b, #27272a 45%, #52525b 85%, #09090b);
+      background:
+        radial-gradient(circle at 86% 18%, rgba(165, 180, 252, 0.36), transparent 50%),
+        radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.22), transparent 55%),
+        linear-gradient(145deg, #232736 0%, #151823 52%, #2c3246 100%);
+      border: 1px solid rgba(165, 180, 252, 0.36);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 10px 26px rgba(0, 0, 0, 0.6);
+    }
+
+    .feat-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.32;
+      mix-blend-mode: luminosity;
+      pointer-events: none;
+    }
+
+    .feat-decor {
+      position: absolute;
+      right: -12px;
+      top: -12px;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
+      pointer-events: none;
+    }
+
+    .feat-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .feat-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(6px);
+    }
+
+    .feat2b .feat-tag {
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(165, 180, 252, 0.38);
+    }
+
+    .feat-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
     }
 
     .feat b {
       display: block;
       color: #ffffff;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
       font-size: 15px;
+      line-height: 1.2;
     }
 
     .feat span {
+      display: block;
       font-size: 11px;
       color: #e4e4e7;
+      margin-top: 2px;
+    }
+
+    .feat2b span {
+      color: #cbd5e1;
     }
 
     .circle-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      font-size: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      font-size: 15px;
       padding: 0;
       margin: 0;
       flex-shrink: 0;
+      backdrop-filter: blur(4px);
     }
 
     .reco {
       margin: 0 16px;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 20px;
-      background: linear-gradient(120deg, #111111, #27272a 40%, #52525b 75%, #18181b);
-      border: 1px solid #444444;
+      background:
+        radial-gradient(circle at 90% 20%, rgba(255, 255, 255, 0.16), transparent 50%),
+        linear-gradient(125deg, #141417, #27272a 45%, #4b5563 85%, #18181b);
+      border: 1px solid #4b5563;
       position: relative;
       overflow: hidden;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       min-height: 132px;
+      box-shadow: var(--shadow);
     }
 
     body.light .reco {
@@ -719,7 +818,7 @@
       font-weight: 700;
       color: #ffffff;
       text-shadow: 0 1px 4px #000000;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.55);
       padding: 2px 6px;
       border-radius: 6px;
       white-space: nowrap;
@@ -780,10 +879,162 @@
       padding-bottom: 96px;
     }
 
+    /* KATALOG HOME 2-COLUMN SHOWCASE GRID & REFINED LIST CARDS */
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-toggle button {
+      margin: 0;
+      padding: 4px 9px;
+      font-size: 11px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .view-toggle button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .gcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .gcard:hover {
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .gcard-media {
+      position: relative;
+      width: 100%;
+      height: 224px;
+      background: linear-gradient(145deg, #27272a, #18181b);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .gcard-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .gcard:hover .gcard-media img {
+      transform: scale(1.03);
+    }
+
+    .gcard-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, transparent 38%, rgba(0,0,0,0.72) 100%);
+      pointer-events: none;
+    }
+
+    .gcard-top-bar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .gcard-badge {
+      background: rgba(0, 0, 0, 0.62);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+    }
+
+    .gcard-fav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin: 0;
+      padding: 0;
+      font-size: 14px;
+      background: rgba(0, 0, 0, 0.58);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gcard-bottom-meta {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      z-index: 2;
+      color: #ffffff;
+      pointer-events: none;
+    }
+
+    .gcard-bottom-meta b {
+      display: block;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .gcard-bottom-meta span {
+      display: block;
+      font-size: 10px;
+      color: #e4e4e7;
+      margin-top: 1px;
+    }
+
+    .gcard-foot {
+      padding: 9px 10px;
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+    }
+
+    .gcard-foot .pill {
+      flex: 1;
+      padding: 7px 6px;
+      font-size: 11px;
+      border-radius: 12px;
+    }
+
     .item {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
       margin-top: 12px;
       box-shadow: var(--shadow);
@@ -791,7 +1042,7 @@
 
     .asset-preview-wrap {
       position: relative;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       margin-bottom: 10px;
       cursor: pointer;
@@ -799,7 +1050,7 @@
 
     .asset-preview-wrap img {
       width: 100%;
-      height: 190px;
+      height: 200px;
       object-fit: cover;
       display: block;
     }
@@ -807,14 +1058,64 @@
     .asset-tag {
       position: absolute;
       top: 10px;
-      right: 10px;
+      left: 10px;
       background: rgba(0, 0, 0, 0.65);
       color: #ffffff;
       font-size: 11px;
       font-weight: 700;
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       backdrop-filter: blur(6px);
+    }
+
+    .asset-res-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #e4e4e7;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      backdrop-filter: blur(6px);
+    }
+
+    .asset-float-fav {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      margin: 0;
+      padding: 0;
+      font-size: 16px;
+      background: rgba(0, 0, 0, 0.62);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .meta-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
     }
 
     .card-actions {
@@ -822,6 +1123,11 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 12px;
+    }
+
+    .card-actions .pill {
+      flex: 1;
+      min-width: 92px;
     }
 
     .chip-row {
@@ -1137,7 +1443,7 @@
   </div>
 
   <script>
-    const APP_BUILD = 'v5-smart-crop';
+    const APP_BUILD = 'v6-featured-catalog-ui';
     let sb = null;
     let user = null;
     let profile = null;
@@ -1152,9 +1458,11 @@
     let accent = 'yellow';
     let expSource = 'all';
     let expCategory = 'all';
+    let homeCatFilter = 'all';
+    let homeViewMode = 'grid'; // 'grid' | 'list'
     let recoIndex = 0;
     let detectedHwModel = '';
-    let cropFocus = 'center'; // 'left' | 'center' | 'right'
+    let cropFocus = 'center';
     let toastTimer = null;
 
     function showToast(text) {
@@ -1720,20 +2028,19 @@
         return;
       }
       const specs = getDeviceSpecs();
-      const targetW = specs.shortSide; // e.g. 720
-      const targetH = specs.longSide;  // e.g. 1600
+      const targetW = specs.shortSide;
+      const targetH = specs.longSide;
       const targetAspect = targetW / targetH;
 
       const origLabel = btnEl ? btnEl.innerHTML : '';
       if (btnEl) {
         btnEl.disabled = true;
-        btnEl.innerHTML = '⏳ Memotong...';
+        btnEl.innerHTML = '⏳...';
       }
       showToast(`✂️ Menyesuaikan rasio ${specs.aspectRatio} (${specs.portraitRes})...`);
 
       let localObjUrl = '';
       try {
-        // Ambil via fetch -> blob lokal agar Canvas tidak terkena blokir CORS
         const res = await fetch(url);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const srcBlob = await res.blob();
@@ -1753,7 +2060,6 @@
         let sx = 0, sy = 0, cropW = srcW, cropH = srcH;
 
         if (srcAspect > targetAspect) {
-          // Gambar sumber lebih lebar dari layar HP -> potong sisi kiri/kanan
           cropH = srcH;
           cropW = Math.round(srcH * targetAspect);
           const maxShiftX = Math.max(0, srcW - cropW);
@@ -1762,14 +2068,12 @@
           else sx = Math.round(maxShiftX / 2);
           sy = 0;
         } else {
-          // Gambar sumber lebih tinggi dari layar HP -> potong atas/bawah
           cropW = srcW;
           cropH = Math.round(srcW / targetAspect);
           sx = 0;
           sy = Math.max(0, Math.round((srcH - cropH) / 2));
         }
 
-        // Gunakan resolusi layar HP jika sumber cukup besar, atau pertahankan resolusi sumber agar tidak buram
         const outW = cropW >= targetW ? targetW : cropW;
         const outH = cropW >= targetW ? targetH : cropH;
 
@@ -1803,7 +2107,7 @@
       }
     }
 
-    function setCropFocus(align, assetId) {
+    function setCropFocus(align) {
       cropFocus = align;
       const previewImg = document.getElementById('previewPhoneImg');
       if (previewImg) {
@@ -1825,7 +2129,6 @@
       const now = new Date();
       const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
-      // Hitung lebar bingkai pratinjau agar rasio aspeknya persis mengikuti layar HP pengguna
       const frameH = 380;
       const frameW = Math.max(165, Math.min(240, Math.round(frameH * (specs.shortSide / specs.longSide))));
 
@@ -1850,9 +2153,9 @@
         <div class="crop-align-row">
           <span>🎯 Posisi Potong (${esc(specs.aspectRatio)}):</span>
           <div class="crop-align-btns">
-            <button type="button" data-align="left" onclick="setCropFocus('left','${esc(a.id)}')">Kiri</button>
-            <button type="button" data-align="center" class="active" onclick="setCropFocus('center','${esc(a.id)}')">Tengah</button>
-            <button type="button" data-align="right" onclick="setCropFocus('right','${esc(a.id)}')">Kanan</button>
+            <button type="button" data-align="left" onclick="setCropFocus('left')">Kiri</button>
+            <button type="button" data-align="center" class="active" onclick="setCropFocus('center')">Tengah</button>
+            <button type="button" data-align="right" onclick="setCropFocus('right')">Kanan</button>
           </div>
         </div>` : ''}
 
@@ -1992,6 +2295,38 @@
       document.getElementById('drawerOverlay').classList.add('hidden');
     }
 
+    function assetGridCard(a) {
+      const specs = getDeviceSpecs();
+      const img = a.thumbnail_url || a.preview_url || a.file_url || '';
+      const sourceLabel = a.source_type === 'creator' ? 'Creator' : 'Original';
+      return `
+        <div class="gcard">
+          <div class="gcard-media" onclick="openPreview('${esc(a.id)}')">
+            ${img
+              ? `<img src="${esc(img)}" alt="${esc(a.title)}" loading="lazy" onerror="this.style.display='none'">`
+              : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:36px">🖼️</div>`
+            }
+            <div class="gcard-scrim"></div>
+            <div class="gcard-top-bar">
+              <span class="gcard-badge">${esc(sourceLabel)}</span>
+              <button type="button" class="gcard-fav-btn" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')" title="Favorit">${favs.has(a.id) ? '❤️' : '🤍'}</button>
+            </div>
+            <div class="gcard-bottom-meta">
+              <b>${esc(a.title)}</b>
+              <span>${esc(a.category_name || 'Wallpaper')} • ${esc(specs.aspectRatio)}</span>
+            </div>
+          </div>
+          <div class="gcard-foot">
+            <button type="button" class="pill pill-outline" onclick="openPreview('${esc(a.id)}')">👁️ Preview</button>
+            ${img
+              ? `<button type="button" class="pill" onclick="downloadSmartCrop('${esc(img)}','${esc(a.title)}',this)" title="Pas Layar ${esc(specs.name)}">📱 Pas Layar</button>`
+              : `<button type="button" class="pill pill-outline" onclick="toggleSave('${esc(a.id)}')">${saved.has(a.id) ? '✅' : '💾'}</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
     function assetCard(a) {
       const specs = getDeviceSpecs();
       const img = a.thumbnail_url || a.preview_url || a.file_url || '';
@@ -2000,10 +2335,13 @@
         ? `<div class="asset-preview-wrap" onclick="openPreview('${esc(a.id)}')">
             <img src="${esc(img)}" alt="${esc(a.title)}" loading="lazy" onerror="this.parentElement.innerHTML='<div style=\\'width:100%;height:150px;background:linear-gradient(135deg,#27272a,#52525b,#18181b);display:flex;align-items:center;justify-content:center;font-size:32px\\'>🖼️</div>'">
             <span class="asset-tag">${esc(sourceLabel)}</span>
+            <span class="asset-res-pill">📐 ${esc(a.resolution || specs.resolution)}</span>
+            <button type="button" class="asset-float-fav" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')" title="Favorit">${favs.has(a.id) ? '❤️' : '🤍'}</button>
            </div>`
         : `<div class="asset-preview-wrap" onclick="openPreview('${esc(a.id)}')" style="height:145px;background:linear-gradient(135deg,#27272a,#52525b,#18181b);display:flex;align-items:center;justify-content:center;font-size:32px">
             🖼️
             <span class="asset-tag">${esc(sourceLabel)}</span>
+            <button type="button" class="asset-float-fav" onclick="event.stopPropagation();toggleFav('${esc(a.id)}')" title="Favorit">${favs.has(a.id) ? '❤️' : '🤍'}</button>
            </div>`;
 
       return `
@@ -2011,14 +2349,17 @@
           ${imgHtml}
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
             <b style="font-size:16px">${esc(a.title)}</b>
-            <span style="font-size:11px;color:var(--muted);white-space:nowrap">${esc(a.category_name || 'Wallpaper')}</span>
+            <span class="meta-pill">${esc(a.category_name || 'Wallpaper')}</span>
           </div>
-          <div style="color:var(--muted);font-size:13px;margin-top:4px">${esc(a.description || '')} • ${esc(a.resolution || specs.resolution)}</div>
+          ${a.description ? `<div style="color:var(--muted);font-size:13px;margin-top:4px">${esc(a.description)}</div>` : ''}
+          <div class="meta-pills">
+            <span class="meta-pill">✓ Pas ${esc(specs.aspectRatio)}</span>
+            <span class="meta-pill">${esc(specs.tier)}</span>
+          </div>
           <div class="card-actions">
-            <button class="pill" onclick="toggleFav('${esc(a.id)}')">${favs.has(a.id) ? '❤️ Favorit' : '🤍 Favorite'}</button>
             <button class="pill pill-outline" onclick="toggleSave('${esc(a.id)}')">${saved.has(a.id) ? '✅ Tersimpan' : '💾 Simpan'}</button>
             <button class="pill pill-outline" onclick="openPreview('${esc(a.id)}')">👁️ Preview</button>
-            ${img ? `<button class="pill pill-outline" onclick="downloadSmartCrop('${esc(img)}','${esc(a.title)}',this)" title="Unduh otomatis pas layar ${esc(specs.name)}">📱 Pas Layar</button>` : ''}
+            ${img ? `<button class="pill" onclick="downloadSmartCrop('${esc(img)}','${esc(a.title)}',this)" title="Unduh otomatis pas layar ${esc(specs.name)}">📱 Pas Layar</button>` : ''}
           </div>
         </div>
       `;
@@ -2044,6 +2385,16 @@
       render();
     }
 
+    function setHomeCatFilter(cat) {
+      homeCatFilter = cat;
+      render();
+    }
+
+    function setHomeViewMode(mode) {
+      homeViewMode = mode;
+      render();
+    }
+
     function render() {
       const el = document.getElementById('pageContent');
       const letter = (profile.full_name || profile.email || 'A').charAt(0).toUpperCase();
@@ -2058,6 +2409,16 @@
         ];
         const curSlide = recoSlides[recoIndex % recoSlides.length];
         const myActivity = assets.filter(a => favs.has(a.id) || saved.has(a.id)).slice(0, 6);
+
+        // Ambil preview gambar (jika tersedia di katalog) sebagai aksen halus di kartu unggulan
+        const silverSample = assets.find(a => (a.category_name || '').toLowerCase() === 'wallpaper' && (a.thumbnail_url || a.preview_url));
+        const darkSample = assets.find(a => (a.category_name || '').toLowerCase() === 'themes' && (a.thumbnail_url || a.preview_url)) || assets[1] || silverSample;
+
+        const homeFilteredAssets = homeCatFilter === 'all'
+          ? assets
+          : assets.filter(a => (a.category_name || '').toLowerCase() === homeCatFilter.toLowerCase());
+
+        const homeCatChips = ['all', 'Wallpaper', 'Themes', 'Icon Packs', 'Lock Screen'];
 
         el.innerHTML = `
           <div class="sec" style="display:flex;gap:12px;align-items:center">
@@ -2102,10 +2463,10 @@
             <a onclick="goExplore('all','all')">Lihat Semua &gt;</a>
           </div>
           <div class="quick4">
-            <div class="qcard" onclick="goExplore('all','Wallpaper')"><div class="qicon">🖼️</div><b>Wallpaper</b><span>Koleksi layar</span></div>
-            <div class="qcard" onclick="goExplore('all','Themes')"><div class="qicon">🎨</div><b>Themes</b><span>Tema sistem</span></div>
-            <div class="qcard" onclick="goExplore('all','Icon Packs')"><div class="qicon">▦</div><b>Icon Packs</b><span>Paket ikon</span></div>
-            <div class="qcard" onclick="goExplore('all','Lock Screen')"><div class="qicon">🔒</div><b>Lock Screen</b><span>Layar kunci</span></div>
+            <div class="qcard" onclick="goExplore('all','Wallpaper')"><div class="qicon-box">🖼️</div><b>Wallpaper</b><span>Koleksi layar</span></div>
+            <div class="qcard" onclick="goExplore('all','Themes')"><div class="qicon-box">🎨</div><b>Themes</b><span>Tema sistem</span></div>
+            <div class="qcard" onclick="goExplore('all','Icon Packs')"><div class="qicon-box">▦</div><b>Icon Packs</b><span>Paket ikon</span></div>
+            <div class="qcard" onclick="goExplore('all','Lock Screen')"><div class="qicon-box">🔒</div><b>Lock Screen</b><span>Layar kunci</span></div>
           </div>
 
           <div class="sec-head">
@@ -2114,12 +2475,26 @@
           </div>
           <div class="feat2">
             <div class="feat feat1" onclick="goExplore('original','Wallpaper')">
-              <div><b>Silver Collection</b><span>Wallpaper Premium</span></div>
-              <button class="circle-btn" type="button">→</button>
+              ${silverSample && (silverSample.thumbnail_url || silverSample.preview_url) ? `<img class="feat-bg-img" src="${esc(silverSample.thumbnail_url || silverSample.preview_url)}" alt="">` : ''}
+              <div class="feat-decor"></div>
+              <div class="feat-top">
+                <span class="feat-tag">✨ SILVER</span>
+              </div>
+              <div class="feat-bottom">
+                <div><b>Silver Collection</b><span>Wallpaper Premium</span></div>
+                <button class="circle-btn" type="button">→</button>
+              </div>
             </div>
             <div class="feat feat2b" onclick="goExplore('original','Themes')">
-              <div><b>Dark Edition</b><span>Tema Eksklusif</span></div>
-              <button class="circle-btn" type="button">→</button>
+              ${darkSample && (darkSample.thumbnail_url || darkSample.preview_url) ? `<img class="feat-bg-img" src="${esc(darkSample.thumbnail_url || darkSample.preview_url)}" alt="">` : ''}
+              <div class="feat-decor"></div>
+              <div class="feat-top">
+                <span class="feat-tag">🌑 OBSIDIAN</span>
+              </div>
+              <div class="feat-bottom">
+                <div><b>Dark Edition</b><span>Tema Eksklusif</span></div>
+                <button class="circle-btn" type="button">→</button>
+              </div>
             </div>
           </div>
 
@@ -2171,13 +2546,36 @@
           </div>
 
           <div class="sec">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <b>📚 Katalog RUPA (${assets.length} koleksi)</b>
-              <span style="font-size:12px;color:var(--muted)">Terbaru</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div>
+                <b style="font-size:16px">📚 Katalog RUPA</b>
+                <span style="font-size:12px;color:var(--muted);margin-left:6px">(${homeFilteredAssets.length})</span>
+              </div>
+              <div class="view-toggle">
+                <button type="button" class="${homeViewMode === 'grid' ? 'active' : ''}" onclick="setHomeViewMode('grid')">⊞ Grid</button>
+                <button type="button" class="${homeViewMode === 'list' ? 'active' : ''}" onclick="setHomeViewMode('list')">☰ List</button>
+              </div>
             </div>
-            ${assets.length > 0
-              ? assets.map(assetCard).join('')
-              : `<div class="item" style="text-align:center;color:var(--muted)">Belum ada koleksi yang dipublikasikan.</div>`
+
+            <div class="chip-row" style="margin-top:8px">
+              ${homeCatChips.map(c => `
+                <button type="button" class="pill pill-outline ${homeCatFilter.toLowerCase() === c.toLowerCase() ? 'active-chip' : ''}" style="padding:6px 12px;font-size:11px" onclick="setHomeCatFilter('${esc(c)}')">${c === 'all' ? 'Semua' : esc(c)}</button>
+              `).join('')}
+            </div>
+
+            ${homeFilteredAssets.length > 0
+              ? (homeViewMode === 'grid'
+                  ? `<div class="cat-grid">${homeFilteredAssets.map(assetGridCard).join('')}</div>`
+                  : homeFilteredAssets.map(assetCard).join(''))
+              : `<div class="item" style="text-align:center;padding:24px 16px">
+                  <div style="font-size:32px;margin-bottom:6px">🎨</div>
+                  <b>Belum ada koleksi di kategori ini</b>
+                  <p style="color:var(--muted);font-size:12px;margin-top:4px">Tambahkan wallpaper atau tema pertama Anda sekarang.</p>
+                  <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+                    ${role === 'admin' ? `<button class="pill" onclick="goAdmin()">+ Admin Upload</button>` : ''}
+                    <button class="pill pill-outline" onclick="go('creator')">✨ Creator Studio</button>
+                  </div>
+                </div>`
             }
           </div>
         `;
