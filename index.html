@@ -211,6 +211,11 @@
       transform: scale(0.98);
     }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn {
       width: 100%;
       background: linear-gradient(180deg, #ffffff, #c8c8c8);
@@ -449,6 +454,7 @@
       margin-top: 0;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
     }
 
@@ -920,10 +926,10 @@
     }
 
     .phone-frame {
-      width: 210px;
+      width: 185px;
       height: 410px;
       margin: 12px auto;
-      border-radius: 30px;
+      border-radius: 28px;
       border: 4px solid #52525b;
       overflow: hidden;
       position: relative;
@@ -935,6 +941,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: object-position 0.2s ease;
     }
 
     .phone-clock {
@@ -946,6 +953,83 @@
       color: #ffffff;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
       pointer-events: none;
+    }
+
+    .dl-panel {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .dl-grid .pill {
+      width: 100%;
+      padding: 10px 10px;
+      font-size: 12px;
+    }
+
+    .crop-align-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .crop-align-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .crop-align-btns button {
+      margin: 0;
+      padding: 4px 9px;
+      font-size: 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .crop-align-btns button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #3f3f46;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
@@ -1047,10 +1131,13 @@
     <div id="modalOverlay" class="overlay hidden" onclick="closeModal()">
       <div class="modal-card" id="modalBody" onclick="event.stopPropagation()"></div>
     </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
   </div>
 
   <script>
-    const APP_BUILD = 'v4-model-translator';
+    const APP_BUILD = 'v5-smart-crop';
     let sb = null;
     let user = null;
     let profile = null;
@@ -1067,6 +1154,17 @@
     let expCategory = 'all';
     let recoIndex = 0;
     let detectedHwModel = '';
+    let cropFocus = 'center'; // 'left' | 'center' | 'right'
+    let toastTimer = null;
+
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
 
     function esc(str) {
       return String(str == null ? '' : str)
@@ -1257,11 +1355,9 @@
 
       if (MODEL_DICTIONARY[upper]) return MODEL_DICTIONARY[upper];
 
-      // Cek prefix 7 karakter untuk kode Samsung (misal SM-S938B -> SM-S938)
       const smPrefix = upper.slice(0, 7);
       if (MODEL_DICTIONARY[smPrefix]) return MODEL_DICTIONARY[smPrefix];
 
-      // Fallback berdasarkan pola kode pabrikan jika seri belum terdaftar
       if (/^RMX/i.test(upper)) return 'realme (' + upper + ')';
       if (/^SM-/i.test(upper)) return 'Samsung Galaxy (' + upper + ')';
       if (/^CPH/i.test(upper)) return 'OPPO (' + upper + ')';
@@ -1364,6 +1460,7 @@
         rawCode,
         isManual,
         resolution: `${longSide}×${shortSide}`,
+        portraitRes: `${shortSide}×${longSide}`,
         longSide,
         shortSide,
         cssLong,
@@ -1589,35 +1686,148 @@
       render();
     }
 
+    function triggerBlobDownload(blob, filename) {
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+    }
+
     async function downloadAsset(url, title) {
       if (!url) {
-        alert('File gambar belum tersedia untuk diunduh.');
+        showToast('File gambar belum tersedia.');
         return;
       }
+      showToast('⏳ Mengunduh ukuran asli...');
       try {
         const res = await fetch(url);
         const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = blobUrl;
-        link.download = (title || 'RUPA-Asset').replace(/[^a-z0-9_-]/gi, '_') + '.jpg';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+        const safeName = (title || 'RUPA-Asset').replace(/[^a-z0-9_-]/gi, '_') + '-Original.jpg';
+        triggerBlobDownload(blob, safeName);
+        showToast('✅ Ukuran asli berhasil diunduh!');
       } catch (e) {
         window.open(url, '_blank');
       }
     }
 
+    async function downloadSmartCrop(url, title, btnEl) {
+      if (!url) {
+        showToast('File gambar belum tersedia.');
+        return;
+      }
+      const specs = getDeviceSpecs();
+      const targetW = specs.shortSide; // e.g. 720
+      const targetH = specs.longSide;  // e.g. 1600
+      const targetAspect = targetW / targetH;
+
+      const origLabel = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '⏳ Memotong...';
+      }
+      showToast(`✂️ Menyesuaikan rasio ${specs.aspectRatio} (${specs.portraitRes})...`);
+
+      let localObjUrl = '';
+      try {
+        // Ambil via fetch -> blob lokal agar Canvas tidak terkena blokir CORS
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const srcBlob = await res.blob();
+        localObjUrl = URL.createObjectURL(srcBlob);
+
+        const img = new Image();
+        img.src = localObjUrl;
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+        });
+
+        const srcW = img.naturalWidth || img.width;
+        const srcH = img.naturalHeight || img.height;
+        const srcAspect = srcW / (srcH || 1);
+
+        let sx = 0, sy = 0, cropW = srcW, cropH = srcH;
+
+        if (srcAspect > targetAspect) {
+          // Gambar sumber lebih lebar dari layar HP -> potong sisi kiri/kanan
+          cropH = srcH;
+          cropW = Math.round(srcH * targetAspect);
+          const maxShiftX = Math.max(0, srcW - cropW);
+          if (cropFocus === 'left') sx = 0;
+          else if (cropFocus === 'right') sx = maxShiftX;
+          else sx = Math.round(maxShiftX / 2);
+          sy = 0;
+        } else {
+          // Gambar sumber lebih tinggi dari layar HP -> potong atas/bawah
+          cropW = srcW;
+          cropH = Math.round(srcW / targetAspect);
+          sx = 0;
+          sy = Math.max(0, Math.round((srcH - cropH) / 2));
+        }
+
+        // Gunakan resolusi layar HP jika sumber cukup besar, atau pertahankan resolusi sumber agar tidak buram
+        const outW = cropW >= targetW ? targetW : cropW;
+        const outH = cropW >= targetW ? targetH : cropH;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, outW, outH);
+
+        const croppedBlob = await new Promise((resolve, reject) => {
+          canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Gagal membuat file'))), 'image/jpeg', 0.94);
+        });
+
+        const safeTitle = (title || 'RUPA-Wallpaper').replace(/[^a-z0-9_-]/gi, '_');
+        const safeDevice = specs.name.replace(/[^a-z0-9_-]/gi, '_');
+        const fileName = `${safeTitle}-${safeDevice}-${outW}x${outH}.jpg`;
+
+        triggerBlobDownload(croppedBlob, fileName);
+        showToast(`✅ Pas layar ${specs.name} (${outW}×${outH}) diunduh!`);
+      } catch (err) {
+        showToast('⚠️ Gagal auto-crop, mengunduh file asli...');
+        await downloadAsset(url, title);
+      } finally {
+        if (localObjUrl) URL.revokeObjectURL(localObjUrl);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = origLabel;
+        }
+      }
+    }
+
+    function setCropFocus(align, assetId) {
+      cropFocus = align;
+      const previewImg = document.getElementById('previewPhoneImg');
+      if (previewImg) {
+        const posMap = { left: '15% center', center: 'center center', right: '85% center' };
+        previewImg.style.objectPosition = posMap[align] || 'center center';
+      }
+      document.querySelectorAll('.crop-align-btns button').forEach(b => {
+        b.classList.toggle('active', b.dataset.align === align);
+      });
+    }
+
     function openPreview(id) {
       const a = assets.find(x => String(x.id) === String(id));
       if (!a) return;
+      cropFocus = 'center';
       const specs = getDeviceSpecs();
       const img = a.preview_url || a.thumbnail_url || a.file_url || '';
       const badgeLabel = a.source_type === 'creator' ? 'Creator Collection' : 'RUPA Original';
       const now = new Date();
       const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+      // Hitung lebar bingkai pratinjau agar rasio aspeknya persis mengikuti layar HP pengguna
+      const frameH = 380;
+      const frameW = Math.max(165, Math.min(240, Math.round(frameH * (specs.shortSide / specs.longSide))));
 
       const body = document.getElementById('modalBody');
       body.innerHTML = `
@@ -1625,29 +1835,47 @@
           <span class="badge">${esc(badgeLabel)}</span>
           <button class="icon-btn" onclick="closeModal()">✕</button>
         </div>
-        <div class="phone-frame">
+        <div class="phone-frame" style="width:${frameW}px;height:${frameH}px">
           ${img
-            ? `<img src="${esc(img)}" alt="${esc(a.title)}">`
+            ? `<img id="previewPhoneImg" src="${esc(img)}" alt="${esc(a.title)}">`
             : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(135deg,#27272a,#52525b,#09090b)">🖼️</div>`
           }
           <div class="phone-clock">
             <div style="font-size:34px;font-weight:800;line-height:1">${timeStr}</div>
-            <div style="font-size:11px;margin-top:4px;opacity:0.9">Pratinjau Layar Kunci</div>
+            <div style="font-size:11px;margin-top:4px;opacity:0.9">${esc(specs.name)} • ${esc(specs.aspectRatio)}</div>
           </div>
         </div>
-        <h3 style="margin-top:10px;font-size:18px">${esc(a.title)}</h3>
+
+        ${img ? `
+        <div class="crop-align-row">
+          <span>🎯 Posisi Potong (${esc(specs.aspectRatio)}):</span>
+          <div class="crop-align-btns">
+            <button type="button" data-align="left" onclick="setCropFocus('left','${esc(a.id)}')">Kiri</button>
+            <button type="button" data-align="center" class="active" onclick="setCropFocus('center','${esc(a.id)}')">Tengah</button>
+            <button type="button" data-align="right" onclick="setCropFocus('right','${esc(a.id)}')">Kanan</button>
+          </div>
+        </div>` : ''}
+
+        <h3 style="margin-top:12px;font-size:18px">${esc(a.title)}</h3>
         <p style="color:var(--muted);font-size:13px;margin-top:4px">${esc(a.description || 'Koleksi personalisasi RUPA')}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)">
           <span>📁 ${esc(a.category_name || 'Wallpaper')}</span>
           <span>•</span>
-          <span>📐 ${esc(a.resolution || specs.resolution)}</span>
-          <span>•</span>
-          <span>✅ ${esc(a.compatibility || 'Supported')}</span>
+          <span>📐 Layar: ${esc(specs.portraitRes)} (${esc(specs.aspectRatio)})</span>
         </div>
-        <div class="card-actions" style="margin-top:14px">
-          <button class="pill" onclick="toggleFav('${esc(a.id)}');openPreview('${esc(a.id)}')">${favs.has(a.id) ? '❤️ Favorit' : '🤍 Favorit'}</button>
-          <button class="pill pill-outline" onclick="toggleSave('${esc(a.id)}');openPreview('${esc(a.id)}')">${saved.has(a.id) ? '✅ Tersimpan' : '💾 Simpan'}</button>
-          ${img ? `<button class="pill" onclick="downloadAsset('${esc(img)}','${esc(a.title)}')">⬇️ Unduh</button>` : ''}
+
+        ${img ? `
+        <div class="dl-panel">
+          <div style="font-size:12px;font-weight:700;color:var(--text)">⬇️ Pilih Format Unduhan:</div>
+          <div class="dl-grid">
+            <button class="pill" onclick="downloadSmartCrop('${esc(img)}','${esc(a.title)}',this)">📱 Pas Layar (${esc(specs.portraitRes)})</button>
+            <button class="pill pill-outline" onclick="downloadAsset('${esc(img)}','${esc(a.title)}')">🖼️ Ukuran Asli</button>
+          </div>
+        </div>` : ''}
+
+        <div class="card-actions" style="margin-top:10px">
+          <button class="pill pill-outline" style="flex:1" onclick="toggleFav('${esc(a.id)}');openPreview('${esc(a.id)}')">${favs.has(a.id) ? '❤️ Favorit' : '🤍 Favorit'}</button>
+          <button class="pill pill-outline" style="flex:1" onclick="toggleSave('${esc(a.id)}');openPreview('${esc(a.id)}')">${saved.has(a.id) ? '✅ Tersimpan' : '💾 Simpan'}</button>
         </div>
       `;
       document.getElementById('modalOverlay').classList.remove('hidden');
@@ -1677,12 +1905,12 @@
             <b>${esc(specs.resolution)} px (${esc(specs.tier)})</b>
           </div>
           <div style="display:flex;justify-content:space-between">
-            <span style="color:var(--muted)">Rasio Piksel Asli (DPR)</span>
-            <b>${esc(specs.dpr)}x (@${esc(specs.dpr)}x)</b>
+            <span style="color:var(--muted)">Target Smart Crop Portrait</span>
+            <b>${esc(specs.portraitRes)} px (${esc(specs.aspectRatio)})</b>
           </div>
           <div style="display:flex;justify-content:space-between">
-            <span style="color:var(--muted)">Rasio Aspek Layar</span>
-            <b>${esc(specs.aspectRatio)} (${esc(specs.orientation)})</b>
+            <span style="color:var(--muted)">Rasio Piksel Asli (DPR)</span>
+            <b>${esc(specs.dpr)}x (@${esc(specs.dpr)}x)</b>
           </div>
           <div style="display:flex;justify-content:space-between">
             <span style="color:var(--muted)">Viewport Logis (CSS)</span>
@@ -1695,10 +1923,10 @@
         </div>
 
         <div class="item">
-          <div style="display:flex;justify-content:space-between"><b>🖼️ Wallpaper ${esc(specs.tier)}</b><span style="color:#2e9e5b;font-weight:700">✓ Optimal</span></div>
+          <div style="display:flex;justify-content:space-between"><b>✂️ Smart Crop ${esc(specs.aspectRatio)}</b><span style="color:#2e9e5b;font-weight:700">✓ Aktif</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px"><b>🖼️ Wallpaper ${esc(specs.tier)}</b><span style="color:#2e9e5b;font-weight:700">✓ Optimal</span></div>
           <div style="display:flex;justify-content:space-between;margin-top:8px"><b>🎨 Themes</b><span style="color:#2e9e5b;font-weight:700">✓ Supported</span></div>
           <div style="display:flex;justify-content:space-between;margin-top:8px"><b>🔒 Lock Screen</b><span style="color:#2e9e5b;font-weight:700">✓ Supported</span></div>
-          <div style="display:flex;justify-content:space-between;margin-top:8px"><b>▦ Icon Packs</b><span style="color:#eab308;font-weight:700">◐ Partially Supported</span></div>
         </div>
 
         <div style="margin-top:12px">
@@ -1733,6 +1961,7 @@
     function openNotif() {
       const badge = document.getElementById('notifCount');
       if (badge) badge.classList.add('hidden');
+      const specs = getDeviceSpecs();
       const body = document.getElementById('modalBody');
       body.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1740,12 +1969,12 @@
           <button class="icon-btn" onclick="closeModal()">✕</button>
         </div>
         <div class="item">
-          <b>✨ Koleksi Terbaru Tersedia</b>
-          <p style="color:var(--muted);font-size:13px;margin-top:4px">Saat ini terdapat ${assets.length} koleksi siap pakai di katalog RUPA.</p>
+          <b>✂️ Fitur Unduh Pas Layar Aktif!</b>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">Wallpaper kini otomatis disesuaikan ke rasio ${esc(specs.aspectRatio)} (${esc(specs.portraitRes)}) untuk ${esc(specs.name)}.</p>
         </div>
         <div class="item">
-          <b>🎨 Open Creator Aktif</b>
-          <p style="color:var(--muted);font-size:13px;margin-top:4px">Bagikan karya wallpaper atau tema buatanmu langsung melalui menu Creator.</p>
+          <b>✨ Koleksi Terbaru Tersedia</b>
+          <p style="color:var(--muted);font-size:13px;margin-top:4px">Saat ini terdapat ${assets.length} koleksi siap pakai di katalog RUPA.</p>
         </div>
       `;
       document.getElementById('modalOverlay').classList.remove('hidden');
@@ -1789,7 +2018,7 @@
             <button class="pill" onclick="toggleFav('${esc(a.id)}')">${favs.has(a.id) ? '❤️ Favorit' : '🤍 Favorite'}</button>
             <button class="pill pill-outline" onclick="toggleSave('${esc(a.id)}')">${saved.has(a.id) ? '✅ Tersimpan' : '💾 Simpan'}</button>
             <button class="pill pill-outline" onclick="openPreview('${esc(a.id)}')">👁️ Preview</button>
-            ${img ? `<button class="pill pill-outline" onclick="downloadAsset('${esc(img)}','${esc(a.title)}')">⬇️</button>` : ''}
+            ${img ? `<button class="pill pill-outline" onclick="downloadSmartCrop('${esc(img)}','${esc(a.title)}',this)" title="Unduh otomatis pas layar ${esc(specs.name)}">📱 Pas Layar</button>` : ''}
           </div>
         </div>
       `;
@@ -1860,7 +2089,7 @@
                   <p style="color:var(--muted);font-size:12px;margin-top:3px">Resolusi ${esc(specs.resolution)} ${esc(specs.tier)} • Rasio ${esc(specs.dpr)}x</p>
                   <div class="spec-chips">
                     <span class="spec-chip">📐 ${esc(specs.aspectRatio)}</span>
-                    <span class="spec-chip">🔍 DPR ${esc(specs.dpr)}x</span>
+                    <span class="spec-chip">✂️ Auto-Crop Siap</span>
                   </div>
                   <button class="pill" style="margin-top:12px" onclick="openCompatibilityModal()">Lihat Kompatibilitas &gt;</button>
                 </div>
@@ -2092,6 +2321,7 @@
               <div><b>No. HP:</b> ${esc(profile.phone || '-')}</div>
               <div><b>Perangkat:</b> ${esc(specs.name)}${specs.rawCode ? ` (${esc(specs.rawCode)})` : ''}</div>
               <div><b>Resolusi Layar:</b> ${esc(specs.resolution)} ${esc(specs.tier)} (DPR ${esc(specs.dpr)}x)</div>
+              <div><b>Output Smart Crop:</b> ${esc(specs.portraitRes)} px (${esc(specs.aspectRatio)})</div>
             </div>
 
             ${role === 'admin' ? '<button class="btn" onclick="goAdmin()">🛡️ Masuk Admin Dashboard</button>' : ''}
@@ -2153,7 +2383,7 @@
       });
       await saveProfile({ is_creator: true });
       profile.is_creator = true;
-      alert('Akun Creator berhasil diaktifkan!');
+      showToast('✅ Akun Creator berhasil diaktifkan!');
       render();
     }
 
