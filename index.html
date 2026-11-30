@@ -1104,24 +1104,148 @@
       render();
     }
 
+    const MODEL_DICTIONARY = {
+      // realme
+      'RMX3760': 'realme C53',
+      'RMX3762': 'realme C51',
+      'RMX3830': 'realme Note 50',
+      'RMX3930': 'realme Note 60',
+      'RMX3710': 'realme C55',
+      'RMX3890': 'realme C65',
+      'RMX3997': 'realme C63',
+      'RMX3741': 'realme 11 Pro+ 5G',
+      'RMX3771': 'realme 11 Pro 5G',
+      'RMX3780': 'realme 11 5G',
+      'RMX3840': 'realme 12 Pro+ 5G',
+      'RMX3842': 'realme 12 Pro 5G',
+      'RMX3867': 'realme 12+ 5G',
+      'RMX3851': 'realme GT 6',
+      'RMX3853': 'realme GT 6T',
+      'RMX3921': 'realme 13 Pro+ 5G',
+      'RMX3988': 'realme 13 Pro 5G',
+      'RMX5011': 'realme 14 Pro+ 5G',
+
+      // Samsung Galaxy S & Z Series
+      'SM-S938': 'Samsung Galaxy S25 Ultra',
+      'SM-S937': 'Samsung Galaxy S25 Edge',
+      'SM-S936': 'Samsung Galaxy S25+',
+      'SM-S931': 'Samsung Galaxy S25',
+      'SM-S928': 'Samsung Galaxy S24 Ultra',
+      'SM-S926': 'Samsung Galaxy S24+',
+      'SM-S921': 'Samsung Galaxy S24',
+      'SM-S721': 'Samsung Galaxy S24 FE',
+      'SM-S918': 'Samsung Galaxy S23 Ultra',
+      'SM-S916': 'Samsung Galaxy S23+',
+      'SM-S911': 'Samsung Galaxy S23',
+      'SM-S711': 'Samsung Galaxy S23 FE',
+      'SM-S908': 'Samsung Galaxy S22 Ultra',
+      'SM-S906': 'Samsung Galaxy S22+',
+      'SM-S901': 'Samsung Galaxy S22',
+      'SM-F956': 'Samsung Galaxy Z Fold6',
+      'SM-F741': 'Samsung Galaxy Z Flip6',
+      'SM-F946': 'Samsung Galaxy Z Fold5',
+      'SM-F731': 'Samsung Galaxy Z Flip5',
+
+      // Samsung Galaxy A & M Series
+      'SM-A566': 'Samsung Galaxy A56 5G',
+      'SM-A366': 'Samsung Galaxy A36 5G',
+      'SM-A266': 'Samsung Galaxy A26 5G',
+      'SM-A556': 'Samsung Galaxy A55 5G',
+      'SM-A356': 'Samsung Galaxy A35 5G',
+      'SM-A256': 'Samsung Galaxy A25 5G',
+      'SM-A155': 'Samsung Galaxy A15',
+      'SM-A156': 'Samsung Galaxy A15 5G',
+      'SM-A055': 'Samsung Galaxy A05',
+      'SM-A057': 'Samsung Galaxy A05s',
+      'SM-A546': 'Samsung Galaxy A54 5G',
+      'SM-A346': 'Samsung Galaxy A34 5G',
+      'SM-A245': 'Samsung Galaxy A24',
+      'SM-A145': 'Samsung Galaxy A14',
+      'SM-A146': 'Samsung Galaxy A14 5G',
+      'SM-M546': 'Samsung Galaxy M54 5G',
+      'SM-M346': 'Samsung Galaxy M34 5G',
+      'SM-M156': 'Samsung Galaxy M15 5G',
+
+      // Xiaomi / Redmi / POCO
+      '2312DRA50G': 'Redmi Note 13 Pro 5G',
+      '23090RA98G': 'Redmi Note 13 Pro+ 5G',
+      '23129RAA4G': 'Redmi Note 13',
+      '23124RA7EO': 'Redmi Note 13 5G',
+      '23106RN0DA': 'Redmi 13C',
+      '24049RN28L': 'Redmi 13',
+      '24090RA29G': 'Redmi Note 14 Pro+ 5G',
+      '24094RAD4G': 'Redmi Note 14 Pro 5G',
+      '24117RN76G': 'Redmi Note 14',
+      '2311DRK48G': 'POCO X6 Pro 5G',
+      '23122PCD1G': 'POCO X6 5G',
+      '24069PC21G': 'POCO F6',
+      '23113RKC6G': 'POCO F6 Pro',
+      '23049PCD8G': 'POCO F5',
+      '23127PN0CG': 'Xiaomi 14',
+      '2407FPN8EG': 'Xiaomi 14T',
+      '2406APNFAG': 'Xiaomi 14T Pro',
+
+      // OPPO
+      'CPH2591': 'OPPO Reno11 5G',
+      'CPH2607': 'OPPO Reno11 Pro 5G',
+      'CPH2625': 'OPPO Reno12 5G',
+      'CPH2629': 'OPPO Reno12 Pro 5G',
+      'CPH2577': 'OPPO A79 5G',
+      'CPH2565': 'OPPO A58',
+      'CPH2557': 'OPPO A38',
+      'CPH2669': 'OPPO A3x',
+      'CPH2639': 'OPPO A60',
+      'CPH2659': 'OPPO Find X8',
+      'CPH2651': 'OPPO Find X8 Pro',
+
+      // vivo & iQOO
+      'V2327': 'vivo V30 5G',
+      'V2337': 'vivo V30 Pro 5G',
+      'V2348': 'vivo V40 5G',
+      'V2403': 'vivo V40 Lite',
+      'V2322': 'vivo Y27s',
+      'V2332': 'vivo Y100 5G',
+      'V2352': 'vivo Y28',
+      'V2409': 'vivo X200',
+      'V2413': 'vivo X200 Pro',
+      'I2218': 'iQOO Z7 5G',
+      'I2302': 'iQOO 12 5G',
+      'I2401': 'iQOO Z9 5G',
+      'I2404': 'iQOO 13',
+
+      // Infinix & TECNO
+      'X6833B': 'Infinix Note 30',
+      'X6831': 'Infinix Note 30 Pro',
+      'X6850': 'Infinix Note 40 Pro',
+      'X6853': 'Infinix Note 40',
+      'X6871': 'Infinix GT 20 Pro',
+      'X6837': 'Infinix Hot 40 Pro',
+      'X6525': 'Infinix Smart 8',
+      'KJ6': 'TECNO Spark 20 Pro',
+      'KL8': 'TECNO Pova 6 Pro 5G'
+    };
+
     function mapModelCode(code) {
       if (!code) return '';
-      const c = String(code).trim();
-      if (/^SM-S938/i.test(c)) return 'Samsung Galaxy S25 Ultra';
-      if (/^SM-S936/i.test(c)) return 'Samsung Galaxy S25+';
-      if (/^SM-S931/i.test(c)) return 'Samsung Galaxy S25';
-      if (/^SM-S928/i.test(c)) return 'Samsung Galaxy S24 Ultra';
-      if (/^SM-S926/i.test(c)) return 'Samsung Galaxy S24+';
-      if (/^SM-S921/i.test(c)) return 'Samsung Galaxy S24';
-      if (/^SM-S918/i.test(c)) return 'Samsung Galaxy S23 Ultra';
-      if (/^SM-A556/i.test(c)) return 'Samsung Galaxy A55 5G';
-      if (/^SM-A546/i.test(c)) return 'Samsung Galaxy A54 5G';
-      if (/^SM-/i.test(c)) return 'Samsung Galaxy (' + c + ')';
-      if (/^CPH/i.test(c)) return 'OPPO (' + c + ')';
-      if (/^RMX/i.test(c)) return 'realme (' + c + ')';
-      if (/^V2\d{3}/i.test(c)) return 'vivo (' + c + ')';
-      if (/^Pixel/i.test(c)) return 'Google ' + c;
-      return c;
+      const raw = String(code).trim();
+      const upper = raw.toUpperCase();
+
+      if (MODEL_DICTIONARY[upper]) return MODEL_DICTIONARY[upper];
+
+      // Cek prefix 7 karakter untuk kode Samsung (misal SM-S938B -> SM-S938)
+      const smPrefix = upper.slice(0, 7);
+      if (MODEL_DICTIONARY[smPrefix]) return MODEL_DICTIONARY[smPrefix];
+
+      // Fallback berdasarkan pola kode pabrikan jika seri belum terdaftar
+      if (/^RMX/i.test(upper)) return 'realme (' + upper + ')';
+      if (/^SM-/i.test(upper)) return 'Samsung Galaxy (' + upper + ')';
+      if (/^CPH/i.test(upper)) return 'OPPO (' + upper + ')';
+      if (/^V2\d{3}/i.test(upper)) return 'vivo (' + upper + ')';
+      if (/^I2\d{3}/i.test(upper)) return 'iQOO (' + upper + ')';
+      if (/^X6\d{3}/i.test(upper)) return 'Infinix (' + upper + ')';
+      if (/^2[2-5]\d{2}[A-Z0-9]{5,7}$/i.test(upper)) return 'Xiaomi / Redmi (' + upper + ')';
+      if (/^Pixel/i.test(raw)) return 'Google ' + raw;
+      return raw;
     }
 
     function calcAspectRatio(longS, shortS) {
@@ -1151,6 +1275,24 @@
       return ratio.toFixed(2) + ':1';
     }
 
+    function extractRawModelFromUA(ua) {
+      const patterns = [
+        /(RMX\d{4}[A-Z]?)/i,
+        /(SM-[A-Z0-9]+)/i,
+        /(CPH\d{4})/i,
+        /(V2\d{3}[A-Z]?)/i,
+        /(I2\d{3}[A-Z]?)/i,
+        /(X6\d{3}[A-Z]?)/i,
+        /(2[2-5]\d{2}[A-Z0-9]{5,7})/i,
+        /(Pixel\s?[0-9a-zA-Z ]{1,12})/i
+      ];
+      for (const rx of patterns) {
+        const m = ua.match(rx);
+        if (m && m[1]) return m[1].trim();
+      }
+      return '';
+    }
+
     function getDeviceSpecs() {
       const rawDpr = window.devicePixelRatio || 1;
       const dpr = Number(rawDpr.toFixed(2));
@@ -1175,37 +1317,44 @@
       const colorDepth = window.screen.colorDepth || 24;
 
       const savedDev = localStorage.getItem('rupa_device_name');
+      const ua = navigator.userAgent || '';
+      const rawCode = detectedHwModel || extractRawModelFromUA(ua);
+
       let name = savedDev || '';
       let isManual = Boolean(savedDev);
 
       if (!name) {
-        if (detectedHwModel) {
-          name = mapModelCode(detectedHwModel);
+        if (rawCode) {
+          name = mapModelCode(rawCode);
+        } else if (/iPhone/i.test(ua)) {
+          name = 'Apple iPhone';
+        } else if (/iPad/i.test(ua)) {
+          name = 'Apple iPad';
+        } else if (/Xiaomi|Redmi|POCO/i.test(ua)) {
+          const xm = ua.match(/(Xiaomi|Redmi|POCO)\s?[A-Z0-9]+/i);
+          name = xm ? xm[0].trim() : 'Xiaomi / Redmi Smartphone';
+        } else if (/OPPO/i.test(ua)) {
+          name = 'OPPO Smartphone';
+        } else if (/vivo/i.test(ua)) {
+          name = 'vivo Smartphone';
+        } else if (/realme/i.test(ua)) {
+          name = 'realme Smartphone';
+        } else if (/Infinix/i.test(ua)) {
+          name = 'Infinix Smartphone';
+        } else if (/Android/i.test(ua)) {
+          name = 'Android Smartphone';
+        } else if (/Windows/i.test(ua)) {
+          name = 'Windows PC';
+        } else if (/Macintosh|Mac OS/i.test(ua)) {
+          name = 'Apple Mac';
         } else {
-          const ua = navigator.userAgent || '';
-          const smMatch = ua.match(/SM-[A-Z0-9]+/i);
-          if (smMatch) name = mapModelCode(smMatch[0]);
-          else if (/iPhone/i.test(ua)) name = 'Apple iPhone';
-          else if (/iPad/i.test(ua)) name = 'Apple iPad';
-          else if (/Pixel\s?[0-9a-zA-Z ]*/i.test(ua)) {
-            const px = ua.match(/Pixel\s?[0-9a-zA-Z]+/i);
-            name = px ? 'Google ' + px[0].trim() : 'Google Pixel';
-          } else if (/Xiaomi|Redmi|POCO/i.test(ua)) {
-            const xm = ua.match(/(Xiaomi|Redmi|POCO)\s?[A-Z0-9]+/i);
-            name = xm ? xm[0].trim() : 'Xiaomi / Redmi Smartphone';
-          } else if (/OPPO|CPH\d+/i.test(ua)) name = 'OPPO Smartphone';
-          else if (/vivo|V2\d{3}/i.test(ua)) name = 'vivo Smartphone';
-          else if (/realme|RMX\d+/i.test(ua)) name = 'realme Smartphone';
-          else if (/Infinix/i.test(ua)) name = 'Infinix Smartphone';
-          else if (/Android/i.test(ua)) name = 'Android Smartphone';
-          else if (/Windows/i.test(ua)) name = 'Windows PC';
-          else if (/Macintosh|Mac OS/i.test(ua)) name = 'Apple Mac';
-          else name = 'Perangkat Web';
+          name = 'Perangkat Web';
         }
       }
 
       return {
         name,
+        rawCode,
         isManual,
         resolution: `${longSide}×${shortSide}`,
         longSide,
@@ -1511,6 +1660,11 @@
         </p>
 
         <div class="item" style="font-size:13px;line-height:1.75">
+          ${specs.rawCode ? `
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--muted)">Kode Model Hardware</span>
+            <b>${esc(specs.rawCode)}</b>
+          </div>` : ''}
           <div style="display:flex;justify-content:space-between">
             <span style="color:var(--muted)">Resolusi Fisik Asli</span>
             <b>${esc(specs.resolution)} px (${esc(specs.tier)})</b>
@@ -1542,7 +1696,7 @@
 
         <div style="margin-top:12px">
           <label style="font-size:12px;color:var(--muted)">Sesuaikan Nama Perangkat (Opsional):</label>
-          <input id="devNameInput" value="${esc(specs.name)}" placeholder="Contoh: Samsung Galaxy S25 Ultra">
+          <input id="devNameInput" value="${esc(specs.name)}" placeholder="Contoh: realme C53">
           <div style="display:flex;gap:8px;margin-top:4px">
             <button class="btn" style="flex:1" onclick="saveDeviceName()">Simpan Nama</button>
             ${specs.isManual ? `<button class="ghost" style="width:auto;padding:12px 14px" onclick="resetDeviceName()">Auto</button>` : ''}
@@ -1929,7 +2083,7 @@
               <div><b>Email:</b> ${esc(profile.email)}</div>
               <div><b>Kota:</b> ${esc(profile.city || '-')}</div>
               <div><b>No. HP:</b> ${esc(profile.phone || '-')}</div>
-              <div><b>Perangkat:</b> ${esc(specs.name)}</div>
+              <div><b>Perangkat:</b> ${esc(specs.name)}${specs.rawCode ? ` (${esc(specs.rawCode)})` : ''}</div>
               <div><b>Resolusi Layar:</b> ${esc(specs.resolution)} ${esc(specs.tier)} (DPR ${esc(specs.dpr)}x)</div>
             </div>
 
