@@ -10,34 +10,45 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
-      /* Obsidian Dark Mode (Default) */
+      /* ==================== OBSIDIAN DARK MODE (DEFAULT) ==================== */
       --bg-base: #090B10;
       --bg-radial: radial-gradient(circle at 50% -8%, rgba(16, 185, 129, 0.16), transparent 55%);
-      --surface-glass: rgba(18, 22, 33, 0.76);
-      --surface-elevated: rgba(27, 33, 48, 0.88);
-      --surface-solid: #131824;
+      --surface-glass: rgba(18, 22, 33, 0.78);
+      --surface-elevated: rgba(27, 33, 48, 0.90);
+      --surface-input: #141925;
+      --surface-solid: #121622;
       --border-hairline: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.15);
       --text-primary: #F8FAFC;
       --text-secondary: #94A3B8;
       --text-muted: #64748B;
+
+      /* Accent: Emerald Mint (Dark) */
       --accent: #10B981;
-      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --accent-border: rgba(16, 185, 129, 0.32);
       --accent-glow: rgba(16, 185, 129, 0.28);
       --accent-text: #042F2E;
+
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --warning-text: #FBBF24;
       --danger: #EF4444;
       --danger-soft: rgba(239, 68, 68, 0.14);
-      --nav-bg: rgba(11, 14, 21, 0.86);
+      --danger-text: #F87171;
+
+      --nav-bg: rgba(11, 14, 21, 0.88);
       --shadow-card: 0 14px 34px -10px rgba(0, 0, 0, 0.55);
+      --shadow-elevated: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
       --radius-card: 22px;
       --radius-input: 14px;
       --radius-pill: 999px;
     }
 
-    /* Dynamic Accent Palettes */
+    /* ==================== DYNAMIC ACCENTS (DARK MODE) ==================== */
     [data-accent="gold"] {
       --accent: #F59E0B;
       --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-border: rgba(245, 158, 11, 0.34);
       --accent-glow: rgba(245, 158, 11, 0.28);
       --accent-text: #1C1917;
       --bg-radial: radial-gradient(circle at 50% -8%, rgba(245, 158, 11, 0.16), transparent 55%);
@@ -46,6 +57,7 @@
     [data-accent="violet"] {
       --accent: #8B5CF6;
       --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-border: rgba(139, 92, 246, 0.36);
       --accent-glow: rgba(139, 92, 246, 0.30);
       --accent-text: #FFFFFF;
       --bg-radial: radial-gradient(circle at 50% -8%, rgba(139, 92, 246, 0.18), transparent 55%);
@@ -54,25 +66,69 @@
     [data-accent="coral"] {
       --accent: #F43F5E;
       --accent-soft: rgba(244, 63, 94, 0.15);
+      --accent-border: rgba(244, 63, 94, 0.34);
       --accent-glow: rgba(244, 63, 94, 0.28);
       --accent-text: #FFFFFF;
       --bg-radial: radial-gradient(circle at 50% -8%, rgba(244, 63, 94, 0.16), transparent 55%);
     }
 
-    /* Refined Light Mode */
+    /* ==================== REFINED LIGHT MODE (HIGH CONTRAST & DEPTH) ==================== */
     [data-theme="light"] {
-      --bg-base: #F1F5F9;
-      --bg-radial: radial-gradient(circle at 50% -8%, rgba(16, 185, 129, 0.11), transparent 55%);
-      --surface-glass: rgba(255, 255, 255, 0.90);
-      --surface-elevated: #F8FAFC;
+      --bg-base: #EEF2F6;
+      --bg-radial: radial-gradient(circle at 50% -8%, rgba(5, 150, 105, 0.12), transparent 55%);
+      --surface-glass: rgba(255, 255, 255, 0.94);
+      --surface-elevated: #F1F5F9;
+      --surface-input: #F8FAFC;
       --surface-solid: #FFFFFF;
       --border-hairline: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.15);
       --text-primary: #0F172A;
       --text-secondary: #475569;
       --text-muted: #64748B;
+
+      /* Richer Jewel Emerald for WCAG AA Contrast on White */
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.10);
+      --accent-border: rgba(5, 150, 105, 0.28);
+      --accent-glow: rgba(5, 150, 105, 0.22);
+      --accent-text: #FFFFFF;
+
+      --warning-soft: rgba(217, 119, 6, 0.12);
+      --warning-text: #B45309;
+      --danger: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --danger-text: #DC2626;
+
       --nav-bg: rgba(255, 255, 255, 0.92);
-      --shadow-card: 0 10px 28px -8px rgba(15, 23, 42, 0.08);
+      --shadow-card: 0 10px 28px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --shadow-elevated: 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="light"][data-accent="gold"] {
+      --accent: #D97706;
+      --accent-soft: rgba(217, 119, 6, 0.11);
+      --accent-border: rgba(217, 119, 6, 0.30);
+      --accent-glow: rgba(217, 119, 6, 0.22);
+      --accent-text: #FFFFFF;
+      --bg-radial: radial-gradient(circle at 50% -8%, rgba(217, 119, 6, 0.12), transparent 55%);
+    }
+
+    [data-theme="light"][data-accent="violet"] {
+      --accent: #7C3AED;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-border: rgba(124, 58, 237, 0.28);
+      --accent-glow: rgba(124, 58, 237, 0.22);
+      --accent-text: #FFFFFF;
+      --bg-radial: radial-gradient(circle at 50% -8%, rgba(124, 58, 237, 0.12), transparent 55%);
+    }
+
+    [data-theme="light"][data-accent="coral"] {
+      --accent: #E11D48;
+      --accent-soft: rgba(225, 29, 72, 0.10);
+      --accent-border: rgba(225, 29, 72, 0.28);
+      --accent-glow: rgba(225, 29, 72, 0.22);
+      --accent-text: #FFFFFF;
+      --bg-radial: radial-gradient(circle at 50% -8%, rgba(225, 29, 72, 0.12), transparent 55%);
     }
 
     * {
@@ -111,7 +167,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 18px;
+      padding: 13px 18px;
       background: var(--nav-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -141,6 +197,7 @@
 
     .icon-btn:hover {
       border-color: var(--accent);
+      color: var(--accent);
       transform: translateY(-1px);
     }
 
@@ -163,7 +220,7 @@
       font-weight: 800;
       font-size: 18px;
       color: #F8FAFC;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       letter-spacing: -0.04em;
     }
 
@@ -195,7 +252,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid var(--bg-base);
+      border: 2px solid var(--surface-solid);
     }
 
     /* Main Content Container */
@@ -224,6 +281,7 @@
       padding: 18px;
       box-shadow: var(--shadow-card);
       margin-bottom: 16px;
+      transition: border-color 0.2s ease, background-color 0.25s ease;
     }
 
     /* Section Headings */
@@ -238,14 +296,14 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 15.5px;
+      font-weight: 800;
       color: var(--text-primary);
     }
 
     .section-link {
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--accent);
       background: none;
       border: none;
@@ -262,17 +320,24 @@
       gap: 5px;
       padding: 5px 11px;
       border-radius: var(--radius-pill);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       background: var(--accent-soft);
       color: var(--accent);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--accent-border);
+      letter-spacing: 0.01em;
     }
 
     .badge-neutral {
       background: var(--surface-elevated);
       color: var(--text-secondary);
       border: 1px solid var(--border-hairline);
+    }
+
+    .badge-warning {
+      background: var(--warning-soft);
+      color: var(--warning-text);
+      border: 1px solid rgba(245, 158, 11, 0.25);
     }
 
     /* Home Greeting */
@@ -287,8 +352,8 @@
       width: 52px;
       height: 52px;
       border-radius: 50%;
-      padding: 2px;
-      background: linear-gradient(135deg, var(--accent), rgba(255,255,255,0.2));
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--accent), rgba(148, 163, 184, 0.35));
       flex-shrink: 0;
     }
 
@@ -324,7 +389,7 @@
       height: 130px;
       border-radius: 50%;
       background: var(--accent-glow);
-      filter: blur(28px);
+      filter: blur(30px);
       pointer-events: none;
     }
 
@@ -334,9 +399,14 @@
       border-radius: 16px;
       background: linear-gradient(160deg, #38BDF8 0%, #818CF8 48%, #F472B6 100%);
       border: 3px solid #1E293B;
-      box-shadow: -8px 8px 0 rgba(148, 163, 184, 0.14), 0 10px 20px rgba(0, 0, 0, 0.4);
+      box-shadow: -8px 8px 0 rgba(148, 163, 184, 0.22), 0 10px 20px rgba(15, 23, 42, 0.25);
       position: relative;
       flex-shrink: 0;
+    }
+
+    [data-theme="light"] .phone-mockup {
+      border-color: #0F172A;
+      box-shadow: -8px 8px 0 #CBD5E1, 0 12px 24px rgba(15, 23, 42, 0.16);
     }
 
     .phone-mockup::before {
@@ -387,21 +457,21 @@
     /* Buttons */
     .btn-primary {
       width: 100%;
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-radius: var(--radius-input);
-      border: none;
+      border: 1px solid transparent;
       background: var(--accent);
       color: var(--accent-text);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
-      box-shadow: 0 8px 20px -4px var(--accent-glow);
-      transition: transform 0.16s ease, filter 0.16s ease;
+      box-shadow: 0 6px 18px -4px var(--accent-glow);
+      transition: transform 0.16s ease, filter 0.16s ease, background-color 0.2s ease;
     }
 
     .btn-primary:hover {
@@ -410,7 +480,7 @@
     }
 
     .btn-secondary {
-      padding: 10px 14px;
+      padding: 10px 13px;
       border-radius: var(--radius-input);
       border: 1px solid var(--border-hairline);
       background: var(--surface-elevated);
@@ -423,19 +493,28 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
+      box-shadow: var(--shadow-elevated);
       transition: all 0.16s ease;
     }
 
     .btn-secondary:hover {
       border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-secondary.selected-accent {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
     }
 
     .btn-danger {
-      padding: 10px 14px;
+      padding: 10px 13px;
       border-radius: var(--radius-input);
-      border: 1px solid rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(239, 68, 68, 0.26);
       background: var(--danger-soft);
-      color: #F87171;
+      color: var(--danger-text);
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 700;
@@ -444,6 +523,11 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-danger:hover {
+      filter: brightness(1.05);
     }
 
     /* Quick Access Grid */
@@ -460,6 +544,7 @@
       padding: 14px 8px;
       text-align: center;
       cursor: pointer;
+      box-shadow: var(--shadow-elevated);
       transition: all 0.18s ease;
     }
 
@@ -499,7 +584,7 @@
     }
 
     .featured-card {
-      height: 156px;
+      height: 154px;
       border-radius: 20px;
       padding: 14px;
       position: relative;
@@ -509,14 +594,20 @@
       justify-content: space-between;
       border: 1px solid var(--border-strong);
       cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease;
+    }
+
+    .featured-card:hover {
+      transform: translateY(-2px);
     }
 
     .featured-silver {
-      background: linear-gradient(145deg, #334155 0%, #0F172A 100%);
+      background: linear-gradient(145deg, #475569 0%, #1E293B 100%);
     }
 
     .featured-obsidian {
-      background: linear-gradient(145deg, #1E293B 0%, #05070B 100%);
+      background: linear-gradient(145deg, #1E293B 0%, #090B10 100%);
     }
 
     /* Explore Catalog Cards */
@@ -534,7 +625,7 @@
     }
 
     .chip-btn {
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-hairline);
       background: var(--surface-glass);
@@ -601,12 +692,12 @@
     .glass-tag {
       padding: 4px 10px;
       border-radius: var(--radius-pill);
-      background: rgba(9, 11, 16, 0.72);
+      background: rgba(9, 11, 16, 0.74);
       backdrop-filter: blur(10px);
       color: #F8FAFC;
       font-size: 11px;
       font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -687,10 +778,10 @@
 
     .form-control {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: var(--radius-input);
-      border: 1px solid var(--border-hairline);
-      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-input);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 13.5px;
@@ -706,9 +797,9 @@
     .dropzone {
       border: 1.5px dashed var(--border-strong);
       border-radius: 16px;
-      padding: 20px 14px;
+      padding: 18px 14px;
       text-align: center;
-      background: var(--surface-elevated);
+      background: var(--surface-input);
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -725,9 +816,9 @@
       padding: 12px 14px;
       border-radius: 14px;
       background: var(--accent-soft);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--accent-border);
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.48;
       color: var(--text-primary);
       margin-bottom: 14px;
     }
@@ -785,13 +876,13 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 6, 10, 0.78);
+      background: rgba(4, 6, 10, 0.72);
       backdrop-filter: blur(8px);
       z-index: 80;
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
     }
 
     .modal-backdrop.open {
@@ -800,20 +891,112 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 448px;
-      max-height: 88vh;
+      max-width: 456px;
+      max-height: 90vh;
       overflow-y: auto;
-      background: var(--surface-solid);
+      background: var(--bg-base);
+      background-image: var(--bg-radial);
       border: 1px solid var(--border-strong);
-      border-radius: 24px;
+      border-radius: 26px;
       padding: 20px;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
       animation: sheetUp 0.22s ease;
     }
 
     @keyframes sheetUp {
       from { transform: translateY(18px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Admin Dashboard Specific Refinements */
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .admin-stat-box {
+      background: var(--surface-glass);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 11px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .admin-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .admin-stat-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .admin-segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 16px;
+    }
+
+    .admin-seg-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .admin-seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .admin-item-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .admin-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      background: #0F172A;
+    }
+
+    .admin-control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
     }
 
     /* Toast */
@@ -829,7 +1012,7 @@
       border-radius: var(--radius-pill);
       font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
@@ -843,20 +1026,6 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-
-    .admin-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .admin-control-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px;
-    }
   </style>
 </head>
 <body>
@@ -864,7 +1033,7 @@
     <!-- Top Header -->
     <header class="top-header">
       <div class="header-left">
-        <button class="icon-btn" onclick="openAdminModal()" title="Admin Dashboard & Menu">
+        <button class="icon-btn" onclick="openAdminModal()" title="Admin Dashboard">
           <i data-lucide="menu" size="19"></i>
         </button>
         <div class="brand-lockup" onclick="switchTab('home')">
@@ -978,7 +1147,7 @@
           <span class="glass-tag" style="width:fit-content;"><i data-lucide="sparkles" size="11"></i> SILVER</span>
           <div>
             <div style="font-size:15px; font-weight:800; color:#F8FAFC;">Silver Collection</div>
-            <div style="font-size:11px; color:#94A3B8;">Minimalist Monotone</div>
+            <div style="font-size:11px; color:#CBD5E1;">Minimalist Monotone</div>
           </div>
         </div>
         <div class="featured-card featured-obsidian" onclick="switchTab('explore')">
@@ -995,7 +1164,7 @@
     <main id="view-explore" class="main-view">
       <div class="form-group" style="position:relative;">
         <input type="text" id="exploreSearch" class="form-control" placeholder="Cari wallpaper, icon pack, atau kreator..." oninput="renderExplore()" style="padding-left:40px;" />
-        <i data-lucide="search" size="17" style="position:absolute; left:14px; top:13px; color:var(--text-muted);"></i>
+        <i data-lucide="search" size="17" style="position:absolute; left:14px; top:12px; color:var(--text-muted);"></i>
       </div>
 
       <div class="filter-scroll" id="categoryChips">
@@ -1119,9 +1288,9 @@
         </div>
         <h2 style="font-size:19px; font-weight:800;">Mr.Paijo</h2>
         <p style="font-size:12px; color:var(--text-secondary); margin:3px 0 4px;">adminsiapgas@rupa.id • ROLE: ADMIN</p>
-        <p style="font-size:12.5px; color:var(--accent); font-weight:600; margin-bottom:14px;">Live Is Begin</p>
+        <p style="font-size:12.5px; color:var(--accent); font-weight:700; margin-bottom:14px;">Live Is Begin</p>
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-          <button class="btn-primary" style="width:auto; padding:9px 14px; border-radius:999px;" onclick="openAdminModal()">
+          <button class="btn-primary" style="width:auto; padding:9px 15px; border-radius:999px;" onclick="openAdminModal()">
             <i data-lucide="shield-check" size="15"></i> Buka Admin Dashboard
           </button>
           <button class="btn-secondary" style="border-radius:999px;" onclick="showToast('Profil siap diedit')">
@@ -1149,17 +1318,17 @@
         </div>
 
         <div style="font-size:12.5px; font-weight:700; color:var(--text-secondary); margin-bottom:10px;">Aksen Warna Dinamis:</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button class="btn-secondary" onclick="setAccent('mint')">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" id="accentSelectorGrid">
+          <button class="btn-secondary selected-accent" data-accent-btn="mint" onclick="setAccent('mint')">
             <span style="width:10px; height:10px; border-radius:50%; background:#10B981;"></span> Emerald Mint
           </button>
-          <button class="btn-secondary" onclick="setAccent('gold')">
+          <button class="btn-secondary" data-accent-btn="gold" onclick="setAccent('gold')">
             <span style="width:10px; height:10px; border-radius:50%; background:#F59E0B;"></span> Obsidian Gold
           </button>
-          <button class="btn-secondary" onclick="setAccent('violet')">
+          <button class="btn-secondary" data-accent-btn="violet" onclick="setAccent('violet')">
             <span style="width:10px; height:10px; border-radius:50%; background:#8B5CF6;"></span> Cyber Violet
           </button>
-          <button class="btn-secondary" onclick="setAccent('coral')">
+          <button class="btn-secondary" data-accent-btn="coral" onclick="setAccent('coral')">
             <span style="width:10px; height:10px; border-radius:50%; background:#F43F5E;"></span> Coral Rose
           </button>
         </div>
@@ -1202,19 +1371,39 @@
   <div id="adminModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('adminModal')">
     <div class="modal-sheet">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-        <h2 style="font-size:20px; font-weight:800;">Admin Dashboard</h2>
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div style="width:34px; height:34px; border-radius:11px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; border:1px solid var(--accent-border);">
+            <i data-lucide="shield-check" size="18"></i>
+          </div>
+          <div>
+            <h2 style="font-size:19px; font-weight:800; line-height:1.15;">Admin Dashboard</h2>
+            <p style="font-size:11.5px; color:var(--text-secondary);">Kurasi katalog & moderasi karya kreator</p>
+          </div>
+        </div>
         <button class="icon-btn" onclick="closeModal('adminModal')"><i data-lucide="x" size="18"></i></button>
       </div>
-      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">Kelola katalog RUPA Original, kurasi unggulan, dan moderasi karya kreator.</p>
 
-      <div class="admin-tabs">
-        <button class="btn-primary" id="adminTabOriginal" onclick="setAdminTab('original')">✦ RUPA Original</button>
-        <button class="btn-secondary" id="adminTabCreator" onclick="setAdminTab('creator')">✍️ Karya Kreator</button>
+      <!-- Executive Admin Stats -->
+      <div class="admin-stats-grid" id="adminStatsGrid" style="margin-top:14px;"></div>
+
+      <!-- Segmented Tabs (RUPA Original vs Karya Kreator) -->
+      <div class="admin-segmented">
+        <button class="admin-seg-btn active" id="adminTabOriginal" onclick="setAdminTab('original')">
+          <i data-lucide="sparkles" size="14"></i>
+          <span id="adminTabOriginalLabel">RUPA Original (1)</span>
+        </button>
+        <button class="admin-seg-btn" id="adminTabCreator" onclick="setAdminTab('creator')">
+          <i data-lucide="pen-tool" size="14"></i>
+          <span id="adminTabCreatorLabel">Karya Kreator (2)</span>
+        </button>
       </div>
 
-      <!-- Form Tambah Koleksi Baru -->
-      <div class="glass-card" style="padding:14px;">
-        <div style="font-size:14px; font-weight:800; margin-bottom:10px;">+ Tambah Koleksi Baru</div>
+      <!-- Form Tambah Koleksi Baru (Contextual to RUPA Original Tab) -->
+      <div class="glass-card" id="adminAddCollectionCard" style="padding:15px;">
+        <div style="display:flex; align-items:center; gap:7px; font-size:14px; font-weight:800; margin-bottom:12px;">
+          <i data-lucide="plus-circle" size="16" style="color:var(--accent)"></i>
+          <span>Tambah Koleksi RUPA Original</span>
+        </div>
         <div class="form-group">
           <input type="text" id="adminTitle" class="form-control" placeholder="Judul koleksi baru" />
         </div>
@@ -1230,16 +1419,39 @@
           </select>
         </div>
         <div class="info-callout">
-          <i data-lucide="info" size="15" style="color:var(--accent); flex-shrink:0; margin-top:2px;"></i>
+          <i data-lucide="sparkles" size="15" style="color:var(--accent); flex-shrink:0; margin-top:2px;"></i>
           <span id="adminHelperText"><strong>Mode Wallpaper:</strong> Cukup upload 1 foto! Untuk kategori Themes, Icon Packs, Lock Screen, Widget, Homescreen, & Aesthetic Collection, sistem otomatis merakit paket unduhannya.</span>
         </div>
         <div class="form-group">
-          <input type="file" id="adminFileInput" accept="image/*" class="form-control" />
+          <div class="dropzone" id="adminDropzone" onclick="document.getElementById('adminFileInput').click()">
+            <input type="file" id="adminFileInput" accept="image/*" style="display:none" onchange="handleAdminFile(this)" />
+            <div id="adminDropPreview">
+              <i data-lucide="image-plus" size="24" style="color:var(--accent); margin-bottom:5px;"></i>
+              <div style="font-size:12.5px; font-weight:700;">Pilih File atau Seret Gambar ke Sini</div>
+              <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">Cukup 1 file gambar beresolusi tinggi</div>
+            </div>
+          </div>
         </div>
         <div class="form-group">
           <input type="text" id="adminDesc" class="form-control" placeholder="Deskripsi koleksi" />
         </div>
-        <button class="btn-primary" onclick="publishAdminOriginal()">Tambah & Publish Koleksi</button>
+        <button class="btn-primary" onclick="publishAdminOriginal()">
+          <i data-lucide="upload" size="15"></i>
+          <span>Tambah & Publish Koleksi</span>
+        </button>
+      </div>
+
+      <!-- Filter & Search inside Admin -->
+      <div class="form-group" style="position:relative; margin-bottom:10px;">
+        <input type="text" id="adminSearchInput" class="form-control" placeholder="Filter judul atau kategori..." oninput="renderAdminList()" style="padding-left:38px;" />
+        <i data-lucide="search" size="16" style="position:absolute; left:13px; top:12px; color:var(--text-muted);"></i>
+      </div>
+      <div class="filter-scroll" id="adminFilterChips" style="margin-bottom:8px;">
+        <button class="chip-btn active" onclick="setAdminStatusFilter('all', this)">Semua</button>
+        <button class="chip-btn" onclick="setAdminStatusFilter('published', this)">Published</button>
+        <button class="chip-btn" onclick="setAdminStatusFilter('featured', this)">Featured</button>
+        <button class="chip-btn" onclick="setAdminStatusFilter('reco', this)">Reco</button>
+        <button class="chip-btn" onclick="setAdminStatusFilter('draft', this)">Unpublished</button>
       </div>
 
       <div id="adminListContainer"></div>
@@ -1253,14 +1465,17 @@
         <strong id="previewModalTitle" style="font-size:15px;">Simulasi Layar realme C53</strong>
         <button class="icon-btn" onclick="closeModal('previewModal')"><i data-lucide="x" size="18"></i></button>
       </div>
-      <div style="width:210px; height:380px; margin:0 auto 14px; border-radius:28px; border:4px solid #1E293B; overflow:hidden; position:relative; box-shadow:0 18px 36px rgba(0,0,0,0.6);">
+      <div style="width:210px; height:380px; margin:0 auto 14px; border-radius:28px; border:4px solid #1E293B; overflow:hidden; position:relative; box-shadow:0 18px 36px rgba(0,0,0,0.45);">
         <img id="previewModalImg" src="" alt="Preview" style="width:100%; height:100%; object-fit:cover;" />
-        <div style="position:absolute; top:28px; left:0; right:0; color:#FFF; text-shadow:0 2px 10px rgba(0,0,0,0.6);">
+        <div style="position:absolute; top:28px; left:0; right:0; color:#FFF; text-shadow:0 2px 10px rgba(0,0,0,0.65);">
           <div style="font-size:38px; font-weight:800; line-height:1;">21:30</div>
-          <div style="font-size:11px; opacity:0.9; margin-top:4px;">Senin, 30 November • 1600×720</div>
+          <div style="font-size:11px; opacity:0.92; margin-top:4px;">Senin, 30 November • 1600×720</div>
         </div>
       </div>
-      <button class="btn-primary" id="previewDownloadBtn">Unduh Paket Sekarang</button>
+      <button class="btn-primary" id="previewDownloadBtn">
+        <i data-lucide="download" size="15"></i>
+        <span>Unduh Paket Sekarang</span>
+      </button>
     </div>
   </div>
 
@@ -1321,7 +1536,9 @@
     let activeFolder = "Semua Tersimpan";
     let activeExploreCategory = "Semua";
     let activeAdminTab = "original";
+    let activeAdminStatusFilter = "all";
     let uploadedCreatorDataUrl = "";
+    let uploadedAdminDataUrl = "";
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -1343,19 +1560,41 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function applySavedPreferences() {
+      const savedTheme = localStorage.getItem("rupa_theme") || "dark";
+      const savedAccent = localStorage.getItem("rupa_accent") || "mint";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+      document.documentElement.setAttribute("data-accent", savedAccent);
+      updateThemeButtons(savedTheme);
+      updateAccentButtons(savedAccent);
+    }
+
+    function updateThemeButtons(theme) {
+      const isDark = theme === "dark";
+      document.getElementById("themeToggleBtn").innerHTML = `<i data-lucide="${isDark ? 'moon' : 'sun'}" size="18"></i>`;
+      document.getElementById("profileThemeBtn").innerHTML = `<i data-lucide="${isDark ? 'moon' : 'sun'}" size="14"></i> ${isDark ? 'Dark Mode' : 'Light Mode'}`;
+    }
+
+    function updateAccentButtons(accentName) {
+      document.querySelectorAll("[data-accent-btn]").forEach(btn => {
+        btn.classList.toggle("selected-accent", btn.getAttribute("data-accent-btn") === accentName);
+      });
+    }
+
     function toggleTheme() {
       const html = document.documentElement;
       const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
       html.setAttribute("data-theme", next);
-      const isDark = next === "dark";
-      document.getElementById("themeToggleBtn").innerHTML = `<i data-lucide="${isDark ? 'moon' : 'sun'}" size="18"></i>`;
-      document.getElementById("profileThemeBtn").innerHTML = `<i data-lucide="${isDark ? 'moon' : 'sun'}" size="14"></i> ${isDark ? 'Dark Mode' : 'Light Mode'}`;
+      localStorage.setItem("rupa_theme", next);
+      updateThemeButtons(next);
       lucide.createIcons();
-      showToast(isDark ? "Obsidian Dark Mode aktif" : "Clean Light Mode aktif");
+      showToast(next === "dark" ? "Obsidian Dark Mode aktif" : "Clean Light Mode aktif");
     }
 
     function setAccent(accentName) {
       document.documentElement.setAttribute("data-accent", accentName);
+      localStorage.setItem("rupa_accent", accentName);
+      updateAccentButtons(accentName);
       showToast("Aksen warna diperbarui");
     }
 
@@ -1424,10 +1663,13 @@
               <div class="catalog-desc">${item.desc}</div>
               <div class="creator-meta-row">
                 <div class="creator-handle">
-                  <div class="mini-avatar">A</div>
+                  <div class="mini-avatar">${item.author.replace('@','')[0].toUpperCase()}</div>
                   <span>${item.author}</span>
                 </div>
-                <div style="font-size:12px; color:var(--text-secondary);">❤️ ${item.likes} • ⬇️ ${item.downloads}</div>
+                <div style="font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:8px;">
+                  <span><i data-lucide="heart" size="12" style="vertical-align:-2px; color:#F43F5E;"></i> ${item.likes}</span>
+                  <span><i data-lucide="download" size="12" style="vertical-align:-2px; color:var(--accent);"></i> ${item.downloads}</span>
+                </div>
               </div>
               <div class="catalog-actions">
                 <button class="btn-secondary" onclick="toggleSave(${item.id})">
@@ -1573,6 +1815,24 @@
       }
     }
 
+    function setupDropzone(zoneId, inputId, handlerFn) {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+      if (!zone || !input) return;
+      ["dragenter", "dragover"].forEach(evt => {
+        zone.addEventListener(evt, e => { e.preventDefault(); zone.classList.add("dragover"); });
+      });
+      ["dragleave", "drop"].forEach(evt => {
+        zone.addEventListener(evt, e => { e.preventDefault(); zone.classList.remove("dragover"); });
+      });
+      zone.addEventListener("drop", e => {
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          input.files = e.dataTransfer.files;
+          handlerFn(input);
+        }
+      });
+    }
+
     function handleCreatorFile(input) {
       const file = input.files[0];
       if (!file) return;
@@ -1585,6 +1845,17 @@
         `;
       };
       reader.readAsDataURL(file);
+    }
+
+    function resetCreatorDropzone() {
+      uploadedCreatorDataUrl = "";
+      document.getElementById("creatorFileInput").value = "";
+      document.getElementById("creatorDropPreview").innerHTML = `
+        <i data-lucide="upload-cloud" size="26" style="color:var(--accent); margin-bottom:6px;"></i>
+        <div style="font-size:13px; font-weight:700;">Pilih File atau Seret Gambar ke Sini</div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">Cukup 1 file gambar (PNG, JPG, WEBP)</div>
+      `;
+      lucide.createIcons();
     }
 
     function publishCreatorWork() {
@@ -1612,7 +1883,7 @@
       catalogItems.unshift(newItem);
       document.getElementById("creatorTitle").value = "";
       document.getElementById("creatorDesc").value = "";
-      uploadedCreatorDataUrl = "";
+      resetCreatorDropzone();
       renderCreatorWorks();
       renderExplore();
       showToast("Karya berhasil di-upload & langsung tayang!");
@@ -1640,7 +1911,7 @@
               <span class="badge-pill">${item.published ? 'published' : 'unpublished'}</span>
             </div>
             <div style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
-              ❤️ ${item.likes} Favorit • ⬇️ ${item.downloads} Unduhan • ${item.category}
+              ${item.likes} Favorit • ${item.downloads} Unduhan • ${item.category}
             </div>
             <button class="btn-danger" style="width:100%;" onclick="deleteItem(${item.id})">
               <i data-lucide="trash-2" size="14"></i> Hapus
@@ -1655,102 +1926,184 @@
       catalogItems = catalogItems.filter(x => x.id !== id);
       renderCreatorWorks();
       renderExplore();
-      renderAdminList();
+      renderAdminDashboard();
       showToast("Koleksi dihapus");
     }
 
-    /* Admin Dashboard */
+    /* ==================== ADMIN DASHBOARD (REFINED & UNIFIED) ==================== */
     function openAdminModal() {
-      setAdminTab(activeAdminTab);
+      renderAdminDashboard();
       document.getElementById("adminModal").classList.add("open");
     }
 
     function setAdminTab(tab) {
       activeAdminTab = tab;
-      document.getElementById("adminTabOriginal").className = tab === "original" ? "btn-primary" : "btn-secondary";
-      document.getElementById("adminTabCreator").className = tab === "creator" ? "btn-primary" : "btn-secondary";
+      document.getElementById("adminTabOriginal").classList.toggle("active", tab === "original");
+      document.getElementById("adminTabCreator").classList.toggle("active", tab === "creator");
+      document.getElementById("adminAddCollectionCard").style.display = tab === "original" ? "block" : "none";
+      renderAdminDashboard();
+    }
+
+    function setAdminStatusFilter(status, btnEl) {
+      activeAdminStatusFilter = status;
+      document.querySelectorAll("#adminFilterChips .chip-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
       renderAdminList();
+    }
+
+    function handleAdminFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        uploadedAdminDataUrl = e.target.result;
+        document.getElementById("adminDropPreview").innerHTML = `
+          <img src="${uploadedAdminDataUrl}" style="max-height:105px; border-radius:12px; margin-bottom:6px;" />
+          <div style="font-size:12px; font-weight:700; color:var(--accent);">${file.name} siap diterbitkan</div>
+        `;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAdminDropzone() {
+      uploadedAdminDataUrl = "";
+      document.getElementById("adminFileInput").value = "";
+      document.getElementById("adminDropPreview").innerHTML = `
+        <i data-lucide="image-plus" size="24" style="color:var(--accent); margin-bottom:5px;"></i>
+        <div style="font-size:12.5px; font-weight:700;">Pilih File atau Seret Gambar ke Sini</div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">Cukup 1 file gambar beresolusi tinggi</div>
+      `;
+      lucide.createIcons();
     }
 
     function publishAdminOriginal() {
       const title = document.getElementById("adminTitle").value.trim();
       const desc = document.getElementById("adminDesc").value.trim() || "Koleksi resmi RUPA Original";
       const category = document.getElementById("adminCategory").value;
-      const fileInput = document.getElementById("adminFileInput");
       if (!title) {
         showToast("Masukkan judul koleksi baru");
         return;
       }
 
-      const finalize = (imgSrc) => {
-        catalogItems.unshift({
-          id: Date.now(),
-          title,
-          desc,
-          category,
-          source: "original",
-          author: "RUPA Original",
-          likes: 0,
-          downloads: 0,
-          published: true,
-          featured: false,
-          reco: false,
-          image: imgSrc
-        });
-        document.getElementById("adminTitle").value = "";
-        document.getElementById("adminDesc").value = "";
-        fileInput.value = "";
-        renderAdminList();
-        renderExplore();
-        showToast("Koleksi RUPA Original diterbitkan!");
-      };
+      catalogItems.unshift({
+        id: Date.now(),
+        title,
+        desc,
+        category,
+        source: "original",
+        author: "RUPA Original",
+        likes: 0,
+        downloads: 0,
+        published: true,
+        featured: false,
+        reco: false,
+        image: uploadedAdminDataUrl || svgLawu
+      });
 
-      if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = e => finalize(e.target.result);
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        finalize(svgLawu);
-      }
+      document.getElementById("adminTitle").value = "";
+      document.getElementById("adminDesc").value = "";
+      resetAdminDropzone();
+      renderAdminDashboard();
+      renderExplore();
+      showToast("Koleksi RUPA Original diterbitkan!");
     }
 
     function toggleAdminFlag(id, key) {
       const item = catalogItems.find(x => x.id === id);
       if (!item) return;
       item[key] = !item[key];
-      renderAdminList();
+      renderAdminDashboard();
       renderExplore();
-      showToast(`Status ${key} diperbarui`);
+      showToast(`Status ${key.toUpperCase()} diperbarui`);
+    }
+
+    function renderAdminDashboard() {
+      const origCount = catalogItems.filter(x => x.source === "original").length;
+      const creatorCount = catalogItems.filter(x => x.source === "creator").length;
+      const totalDownloads = catalogItems.reduce((s, x) => s + x.downloads, 0);
+
+      document.getElementById("adminTabOriginalLabel").textContent = `RUPA Original (${origCount})`;
+      document.getElementById("adminTabCreatorLabel").textContent = `Karya Kreator (${creatorCount})`;
+
+      document.getElementById("adminStatsGrid").innerHTML = `
+        <div class="admin-stat-box">
+          <div class="admin-stat-val">${origCount}</div>
+          <div class="admin-stat-lbl">RUPA Original</div>
+        </div>
+        <div class="admin-stat-box">
+          <div class="admin-stat-val">${creatorCount}</div>
+          <div class="admin-stat-lbl">Karya Kreator</div>
+        </div>
+        <div class="admin-stat-box">
+          <div class="admin-stat-val">${totalDownloads}</div>
+          <div class="admin-stat-lbl">Total Unduhan</div>
+        </div>
+      `;
+
+      renderAdminList();
     }
 
     function renderAdminList() {
-      const list = catalogItems.filter(x => x.source === activeAdminTab);
+      const query = (document.getElementById("adminSearchInput").value || "").toLowerCase();
+      const list = catalogItems.filter(x => {
+        if (x.source !== activeAdminTab) return false;
+        if (activeAdminStatusFilter === "published" && !x.published) return false;
+        if (activeAdminStatusFilter === "draft" && x.published) return false;
+        if (activeAdminStatusFilter === "featured" && !x.featured) return false;
+        if (activeAdminStatusFilter === "reco" && !x.reco) return false;
+        return x.title.toLowerCase().includes(query) || x.category.toLowerCase().includes(query) || x.author.toLowerCase().includes(query);
+      });
+
       const heading = activeAdminTab === "original"
         ? `Daftar RUPA Original (${list.length})`
         : `Daftar Karya Kreator (${list.length})`;
 
       document.getElementById("adminListContainer").innerHTML = `
-        <div style="font-size:15px; font-weight:800; margin:14px 0 10px;">${heading}</div>
-        ${list.map(item => `
+        <div style="display:flex; align-items:center; justify-content:space-between; margin:14px 0 10px;">
+          <span style="font-size:14.5px; font-weight:800;">${heading}</span>
+          <span style="font-size:11.5px; color:var(--text-secondary);">${activeAdminTab === 'creator' ? 'Moderasi Pasca-Tayang' : 'Katalog Resmi'}</span>
+        </div>
+        ${list.length ? list.map(item => `
           <div class="glass-card" style="padding:14px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
-              <strong style="font-size:15px;">${item.title}</strong>
-              <span class="badge-pill">${item.published ? 'PUBLISHED' : 'DRAFT'}</span>
+            <div class="admin-item-header">
+              <img src="${item.image}" alt="${item.title}" class="admin-thumb" />
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px;">
+                  <strong style="font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</strong>
+                  <span class="badge-pill ${item.published ? '' : 'badge-warning'}">${item.published ? 'PUBLISHED' : 'UNPUBLISHED'}</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-secondary); margin-bottom:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.desc}</div>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                  <span class="badge-pill badge-neutral">${item.category}</span>
+                  <span style="font-size:11px; color:var(--text-secondary);">${item.author} • ${item.downloads} unduhan</span>
+                </div>
+              </div>
             </div>
-            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">${item.desc}</div>
-            <span class="badge-pill badge-neutral">${item.category}</span>
+
             <div class="admin-control-grid">
-              <button class="${item.featured ? 'btn-primary' : 'btn-secondary'}" onclick="toggleAdminFlag(${item.id}, 'featured')">★ Featured</button>
-              <button class="${item.reco ? 'btn-primary' : 'btn-secondary'}" onclick="toggleAdminFlag(${item.id}, 'reco')">👍 Reco</button>
-              <button class="btn-secondary" onclick="toggleAdminFlag(${item.id}, 'published')">${item.published ? '⏸ Unpublish' : '▶ Publish'}</button>
-              <button class="btn-danger" onclick="deleteItem(${item.id})">🗑️ Hapus</button>
+              <button class="${item.featured ? 'btn-primary' : 'btn-secondary'}" onclick="toggleAdminFlag(${item.id}, 'featured')">
+                <i data-lucide="star" size="14"></i> Featured
+              </button>
+              <button class="${item.reco ? 'btn-primary' : 'btn-secondary'}" onclick="toggleAdminFlag(${item.id}, 'reco')">
+                <i data-lucide="thumbs-up" size="14"></i> Reco
+              </button>
+              <button class="btn-secondary" onclick="toggleAdminFlag(${item.id}, 'published')">
+                <i data-lucide="${item.published ? 'pause-circle' : 'play-circle'}" size="14"></i> ${item.published ? 'Unpublish' : 'Publish'}
+              </button>
+              <button class="btn-danger" onclick="deleteItem(${item.id})">
+                <i data-lucide="trash-2" size="14"></i> Hapus
+              </button>
             </div>
           </div>
-        `).join("")}
+        `).join("") : `<div class="glass-card" style="text-align:center; font-size:12.5px; color:var(--text-secondary);">Tidak ada item yang cocok dengan filter ini.</div>`}
       `;
+      lucide.createIcons();
     }
 
-    // Initialize icons & views
+    // Initialize preferences, dropzones, icons & views
+    applySavedPreferences();
+    setupDropzone("creatorDropzone", "creatorFileInput", handleCreatorFile);
+    setupDropzone("adminDropzone", "adminFileInput", handleAdminFile);
     lucide.createIcons();
     renderExplore();
     renderStudio();
