@@ -412,6 +412,28 @@
       color: #fde68a;
     }
 
+    .spec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .spec-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    body.light .spec-chip {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
     .pill {
       background: linear-gradient(180deg, #ffffff, #c8c8c8);
       color: #111111;
@@ -1040,6 +1062,7 @@
     let expSource = 'all';
     let expCategory = 'all';
     let recoIndex = 0;
+    let detectedHwModel = '';
 
     function esc(str) {
       return String(str == null ? '' : str)
@@ -1081,21 +1104,153 @@
       render();
     }
 
-    function getDeviceInfo() {
-      const savedDev = localStorage.getItem('rupa_device_name');
-      if (savedDev) return savedDev;
-      const ua = navigator.userAgent || '';
-      if (/SM-S938/i.test(ua)) return 'Samsung Galaxy S25 Ultra';
-      if (/SM-S928/i.test(ua)) return 'Samsung Galaxy S24 Ultra';
-      if (/iPhone/i.test(ua)) return 'Apple iPhone';
-      if (/Pixel/i.test(ua)) return 'Google Pixel';
-      if (/Xiaomi|Redmi|POCO/i.test(ua)) return 'Xiaomi / Redmi Device';
-      if (/OPPO|CPH/i.test(ua)) return 'OPPO Smartphone';
-      if (/vivo/i.test(ua)) return 'vivo Smartphone';
-      return 'Samsung Galaxy S25 Ultra';
+    function mapModelCode(code) {
+      if (!code) return '';
+      const c = String(code).trim();
+      if (/^SM-S938/i.test(c)) return 'Samsung Galaxy S25 Ultra';
+      if (/^SM-S936/i.test(c)) return 'Samsung Galaxy S25+';
+      if (/^SM-S931/i.test(c)) return 'Samsung Galaxy S25';
+      if (/^SM-S928/i.test(c)) return 'Samsung Galaxy S24 Ultra';
+      if (/^SM-S926/i.test(c)) return 'Samsung Galaxy S24+';
+      if (/^SM-S921/i.test(c)) return 'Samsung Galaxy S24';
+      if (/^SM-S918/i.test(c)) return 'Samsung Galaxy S23 Ultra';
+      if (/^SM-A556/i.test(c)) return 'Samsung Galaxy A55 5G';
+      if (/^SM-A546/i.test(c)) return 'Samsung Galaxy A54 5G';
+      if (/^SM-/i.test(c)) return 'Samsung Galaxy (' + c + ')';
+      if (/^CPH/i.test(c)) return 'OPPO (' + c + ')';
+      if (/^RMX/i.test(c)) return 'realme (' + c + ')';
+      if (/^V2\d{3}/i.test(c)) return 'vivo (' + c + ')';
+      if (/^Pixel/i.test(c)) return 'Google ' + c;
+      return c;
     }
 
+    function calcAspectRatio(longS, shortS) {
+      const ratio = longS / (shortS || 1);
+      const common = [
+        { label: '21:9', val: 21 / 9 },
+        { label: '20.5:9', val: 20.5 / 9 },
+        { label: '20:9', val: 20 / 9 },
+        { label: '19.5:9', val: 19.5 / 9 },
+        { label: '19:9', val: 19 / 9 },
+        { label: '18.5:9', val: 18.5 / 9 },
+        { label: '18:9', val: 18 / 9 },
+        { label: '16:10', val: 16 / 10 },
+        { label: '16:9', val: 16 / 9 },
+        { label: '4:3', val: 4 / 3 }
+      ];
+      let best = common[0];
+      let minDiff = Math.abs(ratio - best.val);
+      for (const item of common) {
+        const diff = Math.abs(ratio - item.val);
+        if (diff < minDiff) {
+          minDiff = diff;
+          best = item;
+        }
+      }
+      if (minDiff <= 0.04) return best.label;
+      return ratio.toFixed(2) + ':1';
+    }
+
+    function getDeviceSpecs() {
+      const rawDpr = window.devicePixelRatio || 1;
+      const dpr = Number(rawDpr.toFixed(2));
+      const cssW = Math.round(window.screen.width || window.innerWidth || 360);
+      const cssH = Math.round(window.screen.height || window.innerHeight || 800);
+
+      const physW = Math.round(cssW * rawDpr);
+      const physH = Math.round(cssH * rawDpr);
+      const longSide = Math.max(physW, physH);
+      const shortSide = Math.min(physW, physH);
+      const cssLong = Math.max(cssW, cssH);
+      const cssShort = Math.min(cssW, cssH);
+
+      let tier = 'HD';
+      if (shortSide >= 2160) tier = '4K UHD';
+      else if (shortSide >= 1400) tier = 'QHD+';
+      else if (shortSide >= 1050) tier = 'FHD+';
+      else if (shortSide >= 700) tier = 'HD+';
+
+      const aspectRatio = calcAspectRatio(longSide, shortSide);
+      const orientation = cssH >= cssW ? 'Portrait' : 'Landscape';
+      const colorDepth = window.screen.colorDepth || 24;
+
+      const savedDev = localStorage.getItem('rupa_device_name');
+      let name = savedDev || '';
+      let isManual = Boolean(savedDev);
+
+      if (!name) {
+        if (detectedHwModel) {
+          name = mapModelCode(detectedHwModel);
+        } else {
+          const ua = navigator.userAgent || '';
+          const smMatch = ua.match(/SM-[A-Z0-9]+/i);
+          if (smMatch) name = mapModelCode(smMatch[0]);
+          else if (/iPhone/i.test(ua)) name = 'Apple iPhone';
+          else if (/iPad/i.test(ua)) name = 'Apple iPad';
+          else if (/Pixel\s?[0-9a-zA-Z ]*/i.test(ua)) {
+            const px = ua.match(/Pixel\s?[0-9a-zA-Z]+/i);
+            name = px ? 'Google ' + px[0].trim() : 'Google Pixel';
+          } else if (/Xiaomi|Redmi|POCO/i.test(ua)) {
+            const xm = ua.match(/(Xiaomi|Redmi|POCO)\s?[A-Z0-9]+/i);
+            name = xm ? xm[0].trim() : 'Xiaomi / Redmi Smartphone';
+          } else if (/OPPO|CPH\d+/i.test(ua)) name = 'OPPO Smartphone';
+          else if (/vivo|V2\d{3}/i.test(ua)) name = 'vivo Smartphone';
+          else if (/realme|RMX\d+/i.test(ua)) name = 'realme Smartphone';
+          else if (/Infinix/i.test(ua)) name = 'Infinix Smartphone';
+          else if (/Android/i.test(ua)) name = 'Android Smartphone';
+          else if (/Windows/i.test(ua)) name = 'Windows PC';
+          else if (/Macintosh|Mac OS/i.test(ua)) name = 'Apple Mac';
+          else name = 'Perangkat Web';
+        }
+      }
+
+      return {
+        name,
+        isManual,
+        resolution: `${longSide}×${shortSide}`,
+        longSide,
+        shortSide,
+        cssLong,
+        cssShort,
+        dpr,
+        tier,
+        aspectRatio,
+        orientation,
+        colorDepth
+      };
+    }
+
+    function getDeviceInfo() {
+      return getDeviceSpecs().name;
+    }
+
+    async function probeHardwareModel() {
+      try {
+        if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+          const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+          if (hints && hints.model) {
+            detectedHwModel = hints.model;
+            if (curPage === 'home' && !document.getElementById('appPage').classList.contains('hidden')) {
+              render();
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (curPage === 'home' && !document.getElementById('appPage').classList.contains('hidden')) {
+          render();
+        }
+      }, 250);
+    });
+
     async function init() {
+      probeHardwareModel();
+
       setTimeout(() => {
         try {
           const sp = document.getElementById('splash');
@@ -1227,7 +1382,7 @@
             status: c.status,
             is_featured: false,
             is_recommended: false,
-            resolution: '3120x1440',
+            resolution: getDeviceSpecs().resolution,
             compatibility: 'Supported',
             thumbnail_url: img,
             preview_url: img,
@@ -1302,6 +1457,7 @@
     function openPreview(id) {
       const a = assets.find(x => String(x.id) === String(id));
       if (!a) return;
+      const specs = getDeviceSpecs();
       const img = a.preview_url || a.thumbnail_url || a.file_url || '';
       const badgeLabel = a.source_type === 'creator' ? 'Creator Collection' : 'RUPA Original';
       const now = new Date();
@@ -1328,7 +1484,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)">
           <span>📁 ${esc(a.category_name || 'Wallpaper')}</span>
           <span>•</span>
-          <span>📐 ${esc(a.resolution || '3120x1440')}</span>
+          <span>📐 ${esc(a.resolution || specs.resolution)}</span>
           <span>•</span>
           <span>✅ ${esc(a.compatibility || 'Supported')}</span>
         </div>
@@ -1342,24 +1498,55 @@
     }
 
     function openCompatibilityModal() {
-      const dev = getDeviceInfo();
+      const specs = getDeviceSpecs();
       const body = document.getElementById('modalBody');
       body.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <h3>📱 Status Kompatibilitas</h3>
+          <h3>📱 Detail Layar &amp; Kompatibilitas</h3>
           <button class="icon-btn" onclick="closeModal()">✕</button>
         </div>
-        <p style="color:var(--muted);font-size:13px;margin-top:6px">Perangkat terdeteksi: <b style="color:var(--text)">${esc(dev)}</b></p>
+        <p style="color:var(--muted);font-size:13px;margin-top:6px">
+          Perangkat: <b style="color:var(--text)">${esc(specs.name)}</b>
+          <span style="font-size:11px;opacity:0.8">(${specs.isManual ? 'Manual' : 'Otomatis'})</span>
+        </p>
+
+        <div class="item" style="font-size:13px;line-height:1.75">
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--muted)">Resolusi Fisik Asli</span>
+            <b>${esc(specs.resolution)} px (${esc(specs.tier)})</b>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--muted)">Rasio Piksel Asli (DPR)</span>
+            <b>${esc(specs.dpr)}x (@${esc(specs.dpr)}x)</b>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--muted)">Rasio Aspek Layar</span>
+            <b>${esc(specs.aspectRatio)} (${esc(specs.orientation)})</b>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--muted)">Viewport Logis (CSS)</span>
+            <b>${esc(specs.cssLong)} × ${esc(specs.cssShort)} pt</b>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--muted)">Kedalaman Warna</span>
+            <b>${esc(specs.colorDepth)}-bit TrueColor</b>
+          </div>
+        </div>
+
         <div class="item">
-          <div style="display:flex;justify-content:space-between"><b>🖼️ Wallpaper HD/4K</b><span style="color:#2e9e5b;font-weight:700">✓ Supported</span></div>
+          <div style="display:flex;justify-content:space-between"><b>🖼️ Wallpaper ${esc(specs.tier)}</b><span style="color:#2e9e5b;font-weight:700">✓ Optimal</span></div>
           <div style="display:flex;justify-content:space-between;margin-top:8px"><b>🎨 Themes</b><span style="color:#2e9e5b;font-weight:700">✓ Supported</span></div>
           <div style="display:flex;justify-content:space-between;margin-top:8px"><b>🔒 Lock Screen</b><span style="color:#2e9e5b;font-weight:700">✓ Supported</span></div>
           <div style="display:flex;justify-content:space-between;margin-top:8px"><b>▦ Icon Packs</b><span style="color:#eab308;font-weight:700">◐ Partially Supported</span></div>
         </div>
+
         <div style="margin-top:12px">
-          <label style="font-size:12px;color:var(--muted)">Ubah Nama Perangkat Anda:</label>
-          <input id="devNameInput" value="${esc(dev)}" placeholder="Contoh: Samsung Galaxy S25 Ultra">
-          <button class="btn" onclick="saveDeviceName()">Simpan Perangkat</button>
+          <label style="font-size:12px;color:var(--muted)">Sesuaikan Nama Perangkat (Opsional):</label>
+          <input id="devNameInput" value="${esc(specs.name)}" placeholder="Contoh: Samsung Galaxy S25 Ultra">
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn" style="flex:1" onclick="saveDeviceName()">Simpan Nama</button>
+            ${specs.isManual ? `<button class="ghost" style="width:auto;padding:12px 14px" onclick="resetDeviceName()">Auto</button>` : ''}
+          </div>
         </div>
       `;
       document.getElementById('modalOverlay').classList.remove('hidden');
@@ -1372,6 +1559,12 @@
       } else {
         localStorage.removeItem('rupa_device_name');
       }
+      closeModal();
+      render();
+    }
+
+    function resetDeviceName() {
+      localStorage.removeItem('rupa_device_name');
       closeModal();
       render();
     }
@@ -1410,6 +1603,7 @@
     }
 
     function assetCard(a) {
+      const specs = getDeviceSpecs();
       const img = a.thumbnail_url || a.preview_url || a.file_url || '';
       const sourceLabel = a.source_type === 'creator' ? 'Creator' : 'Original';
       const imgHtml = img
@@ -1429,7 +1623,7 @@
             <b style="font-size:16px">${esc(a.title)}</b>
             <span style="font-size:11px;color:var(--muted);white-space:nowrap">${esc(a.category_name || 'Wallpaper')}</span>
           </div>
-          <div style="color:var(--muted);font-size:13px;margin-top:4px">${esc(a.description || '')} • ${esc(a.resolution || '3120x1440')}</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:4px">${esc(a.description || '')} • ${esc(a.resolution || specs.resolution)}</div>
           <div class="card-actions">
             <button class="pill" onclick="toggleFav('${esc(a.id)}')">${favs.has(a.id) ? '❤️ Favorit' : '🤍 Favorite'}</button>
             <button class="pill pill-outline" onclick="toggleSave('${esc(a.id)}')">${saved.has(a.id) ? '✅ Tersimpan' : '💾 Simpan'}</button>
@@ -1463,11 +1657,11 @@
     function render() {
       const el = document.getElementById('pageContent');
       const letter = (profile.full_name || profile.email || 'A').charAt(0).toUpperCase();
-      const devName = getDeviceInfo();
+      const specs = getDeviceSpecs();
 
       if (curPage === 'home') {
         const recoSlides = [
-          { title: 'Wallpaper Modern', sub: 'Pilihan terbaik resolusi 4K untuk layar Anda', cat: 'Wallpaper' },
+          { title: 'Wallpaper Modern', sub: 'Pilihan terbaik resolusi ' + specs.tier + ' untuk layar Anda', cat: 'Wallpaper' },
           { title: 'Themes Eksklusif', sub: 'Ubah nuansa antarmuka jadi lebih elegan', cat: 'Themes' },
           { title: 'Icon Packs Minimalis', sub: 'Ikon seragam bergaya monokrom & metalik', cat: 'Icon Packs' },
           { title: 'Lock Screen Estetik', sub: 'Inspirasi layar kunci penuh gaya', cat: 'Lock Screen' }
@@ -1501,8 +1695,12 @@
                     <b style="font-size:13px">📱 Perangkat Saya</b>
                     <span class="badge" style="margin-top:0">✓ Terhubung</span>
                   </div>
-                  <p style="margin-top:8px;font-size:17px"><b>${esc(devName)}</b></p>
-                  <p style="color:var(--muted);font-size:12px;margin-top:2px">Display 6.8" • 3120x1440 QHD+</p>
+                  <p style="margin-top:8px;font-size:17px"><b>${esc(specs.name)}</b></p>
+                  <p style="color:var(--muted);font-size:12px;margin-top:3px">Resolusi ${esc(specs.resolution)} ${esc(specs.tier)} • Rasio ${esc(specs.dpr)}x</p>
+                  <div class="spec-chips">
+                    <span class="spec-chip">📐 ${esc(specs.aspectRatio)}</span>
+                    <span class="spec-chip">🔍 DPR ${esc(specs.dpr)}x</span>
+                  </div>
                   <button class="pill" style="margin-top:12px" onclick="openCompatibilityModal()">Lihat Kompatibilitas &gt;</button>
                 </div>
               </div>
@@ -1731,7 +1929,8 @@
               <div><b>Email:</b> ${esc(profile.email)}</div>
               <div><b>Kota:</b> ${esc(profile.city || '-')}</div>
               <div><b>No. HP:</b> ${esc(profile.phone || '-')}</div>
-              <div><b>Perangkat:</b> ${esc(devName)}</div>
+              <div><b>Perangkat:</b> ${esc(specs.name)}</div>
+              <div><b>Resolusi Layar:</b> ${esc(specs.resolution)} ${esc(specs.tier)} (DPR ${esc(specs.dpr)}x)</div>
             </div>
 
             ${role === 'admin' ? '<button class="btn" onclick="goAdmin()">🛡️ Masuk Admin Dashboard</button>' : ''}
