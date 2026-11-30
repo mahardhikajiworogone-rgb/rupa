@@ -788,10 +788,38 @@
       overflow: hidden;
     }
 
+    .btn-primary svg,
+    .btn-secondary svg,
+    .btn-danger svg {
+      flex-shrink: 0;
+    }
+
     .catalog-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.25fr;
-      gap: 8px;
+      grid-template-columns: minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .catalog-actions .btn-secondary,
+    .catalog-actions .btn-primary {
+      width: 100%;
+      min-width: 0;
+      padding: 9px 10px;
+      font-size: 12px;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 350px) {
+      .catalog-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+      .catalog-actions .btn-primary {
+        grid-column: 1 / -1;
+      }
     }
 
     /* Form Controls & Drag-and-Drop */
