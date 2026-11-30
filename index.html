@@ -794,32 +794,31 @@
       flex-shrink: 0;
     }
 
+    .catalog-title-row .badge-pill {
+      flex-shrink: 0;
+    }
+
     .catalog-actions {
       display: grid;
-      grid-template-columns: minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
-      gap: 6px;
-      align-items: stretch;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
-    .catalog-actions .btn-secondary,
-    .catalog-actions .btn-primary {
+    .catalog-actions .btn-secondary {
       width: 100%;
-      min-width: 0;
-      padding: 9px 10px;
-      font-size: 12px;
-      gap: 5px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      gap: 6px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    @media (max-width: 350px) {
-      .catalog-actions {
-        grid-template-columns: 1fr 1fr;
-      }
-      .catalog-actions .btn-primary {
-        grid-column: 1 / -1;
-      }
+    .catalog-actions .btn-primary {
+      grid-column: 1 / -1;
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 13px;
+      gap: 7px;
+      white-space: nowrap;
     }
 
     /* Form Controls & Drag-and-Drop */
