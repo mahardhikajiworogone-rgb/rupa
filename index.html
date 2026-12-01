@@ -253,6 +253,42 @@
       align-items: center;
       justify-content: center;
       border: 2px solid var(--surface-solid);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .notif-dot.hidden {
+      display: none !important;
+    }
+
+    .notif-item-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-elevated);
+      transition: border-color 0.2s ease;
+    }
+
+    .notif-item-card.just-read {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .notif-item-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     /* Main Content Container */
@@ -1192,9 +1228,9 @@
         <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Ganti Mode Gelap / Terang">
           <i data-lucide="moon" size="18"></i>
         </button>
-        <button class="icon-btn" onclick="showToast('2 aktivitas baru: Unduhan katalog meningkat!')" title="Notifikasi">
+        <button class="icon-btn" id="notifBellBtn" onclick="openNotificationsModal()" title="Notifikasi">
           <i data-lucide="bell" size="18"></i>
-          <span class="notif-dot">2</span>
+          <span class="notif-dot" id="notifBadge">2</span>
         </button>
         <button class="icon-btn" onclick="openAdminModal()" title="Admin Dashboard">
           <i data-lucide="shield-check" size="18"></i>
@@ -1788,6 +1824,36 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: PUSAT NOTIFIKASI ==================== -->
+  <div id="notificationsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('notificationsModal')">
+    <div class="modal-sheet">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:9px;">
+          <div style="width:36px; height:36px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; border:1px solid var(--accent-border);">
+            <i data-lucide="bell" size="18"></i>
+          </div>
+          <div>
+            <h2 style="font-size:17.5px; font-weight:800; line-height:1.15;">Notifikasi</h2>
+            <p id="notifSubtitle" style="font-size:11.5px; color:var(--text-secondary);">Semua notifikasi sudah dibaca</p>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button class="btn-secondary" style="padding:7px 11px; border-radius:999px; font-size:11.5px;" onclick="clearAllNotifications()" title="Bersihkan Riwayat">
+            <i data-lucide="trash-2" size="13"></i> Bersihkan
+          </button>
+          <button class="icon-btn" onclick="closeModal('notificationsModal')"><i data-lucide="x" size="18"></i></button>
+        </div>
+      </div>
+
+      <div id="notificationsListContainer"></div>
+
+      <button class="btn-primary" style="margin-top:6px;" onclick="closeModal('notificationsModal')">
+        <i data-lucide="check" size="16"></i>
+        <span>Tutup</span>
+      </button>
+    </div>
+  </div>
+
   <script>
     // Default SVG Data URLs so images render crisply offline
     const svgCottage = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#065F46"/><stop offset="50%" stop-color="#10B981"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs><rect width="800" height="400" fill="url(#g1)"/><circle cx="640" cy="95" r="46" fill="#FDE68A" opacity="0.85"/><path d="M0 290 Q220 220 450 285 T800 265 L800 400 L0 400 Z" fill="#064E3B"/><rect x="270" y="175" width="180" height="115" rx="10" fill="#78350F"/><polygon points="250,180 360,105 470,180" fill="#B45309"/></svg>`);
@@ -2018,6 +2084,131 @@
     let activeAdminStatusFilter = "all";
     let uploadedCreatorDataUrl = "";
     let uploadedAdminDataUrl = "";
+
+    /* ==================== SISTEM NOTIFIKASI & BADGE INDIKATOR ==================== */
+    const defaultNotifications = [
+      {
+        id: 101,
+        icon: "trending-up",
+        title: "Unduhan katalog meningkat!",
+        desc: "Koleksi Gold pack & Gubuk tua indah mendapat aktivitas unduhan baru.",
+        time: "Baru saja",
+        unread: true
+      },
+      {
+        id: 102,
+        icon: "sparkles",
+        title: "Auto-Studio siap digunakan",
+        desc: "Perangkat realme C53 (1600×720 HD+, 20:9) telah terkalibrasi otomatis.",
+        time: "Hari ini",
+        unread: true
+      }
+    ];
+
+    let appNotifications = [];
+
+    function loadNotifications() {
+      try {
+        const saved = localStorage.getItem("rupa_notifications");
+        if (saved) {
+          appNotifications = JSON.parse(saved);
+        } else {
+          appNotifications = defaultNotifications.map(n => ({ ...n }));
+          saveNotifications();
+        }
+      } catch (e) {
+        appNotifications = defaultNotifications.map(n => ({ ...n }));
+      }
+      updateNotificationBadge();
+    }
+
+    function saveNotifications() {
+      try {
+        localStorage.setItem("rupa_notifications", JSON.stringify(appNotifications));
+      } catch (e) {}
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById("notifBadge");
+      if (!badge) return;
+      const unreadCount = appNotifications.filter(n => n.unread).length;
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount > 99 ? "99+" : unreadCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.textContent = "";
+        badge.classList.add("hidden");
+      }
+    }
+
+    function pushNotification(title, desc, icon = "bell") {
+      appNotifications.unshift({
+        id: Date.now(),
+        icon,
+        title,
+        desc,
+        time: "Baru saja",
+        unread: true
+      });
+      if (appNotifications.length > 20) appNotifications.pop();
+      saveNotifications();
+      updateNotificationBadge();
+    }
+
+    function openNotificationsModal() {
+      const hadUnread = appNotifications.some(n => n.unread);
+      const justOpenedIds = new Set(appNotifications.filter(n => n.unread).map(n => n.id));
+
+      // Langsung tandai semua sudah dibaca & hilangkan indikator badge begitu dibuka
+      if (hadUnread) {
+        appNotifications.forEach(n => { n.unread = false; });
+        saveNotifications();
+        updateNotificationBadge();
+      }
+
+      const subtitleEl = document.getElementById("notifSubtitle");
+      if (subtitleEl) {
+        subtitleEl.textContent = hadUnread
+          ? `${justOpenedIds.size} notifikasi baru ditandai sudah dibaca`
+          : "Tidak ada notifikasi baru";
+      }
+
+      const container = document.getElementById("notificationsListContainer");
+      if (!appNotifications.length) {
+        container.innerHTML = `<div class="glass-card" style="text-align:center; font-size:12.5px; color:var(--text-secondary);">Belum ada riwayat notifikasi.</div>`;
+      } else {
+        container.innerHTML = appNotifications.map(n => {
+          const isJustRead = justOpenedIds.has(n.id);
+          return `
+            <div class="notif-item-card ${isJustRead ? 'just-read' : ''}">
+              <div class="notif-item-icon">
+                <i data-lucide="${n.icon || 'bell'}" size="16"></i>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px;">
+                  <strong style="font-size:13.5px; color:var(--text-primary);">${n.title}</strong>
+                  ${isJustRead ? `<span class="badge-pill" style="padding:2px 8px; font-size:10px;">Baru</span>` : `<span style="font-size:10.5px; color:var(--text-muted);">${n.time}</span>`}
+                </div>
+                <p style="font-size:12px; color:var(--text-secondary); line-height:1.45;">${n.desc}</p>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("notificationsModal").classList.add("open");
+      lucide.createIcons();
+    }
+
+    function clearAllNotifications() {
+      appNotifications = [];
+      saveNotifications();
+      updateNotificationBadge();
+      document.getElementById("notifSubtitle").textContent = "Riwayat notifikasi dibersihkan";
+      document.getElementById("notificationsListContainer").innerHTML =
+        `<div class="glass-card" style="text-align:center; font-size:12.5px; color:var(--text-secondary);">Belum ada riwayat notifikasi.</div>`;
+      showToast("Semua notifikasi dibersihkan");
+    }
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -2527,6 +2718,7 @@
       resetCreatorDropzone();
       renderCreatorWorks();
       renderExplore();
+      pushNotification("Karya Kreator Tayang", `"${title}" (${category}) kini tampil di katalog Explore.`, "sparkles");
       showToast("Karya berhasil di-upload & langsung tayang!");
     }
 
@@ -2646,6 +2838,7 @@
       resetAdminDropzone();
       renderAdminDashboard();
       renderExplore();
+      pushNotification("RUPA Original Baru", `Koleksi "${title}" (${category}) telah diterbitkan.`, "shield-check");
       showToast("Koleksi RUPA Original diterbitkan!");
     }
 
@@ -2743,6 +2936,7 @@
 
     // Initialize preferences, profile, dropzones, icons & views
     applySavedPreferences();
+    loadNotifications();
     syncAutoGuidePreferenceUI();
     loadUserProfile();
     setupDropzone("creatorDropzone", "creatorFileInput", handleCreatorFile);
