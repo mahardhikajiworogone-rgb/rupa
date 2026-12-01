@@ -1351,11 +1351,14 @@
       </div>
 
       <div class="filter-scroll" id="categoryChips">
-        <button class="chip-btn active" onclick="setExploreCategory('Semua', this)">Semua</button>
-        <button class="chip-btn" onclick="setExploreCategory('Wallpapers', this)">Wallpapers</button>
-        <button class="chip-btn" onclick="setExploreCategory('Icon Packs', this)">Icon Packs</button>
-        <button class="chip-btn" onclick="setExploreCategory('Themes', this)">Themes</button>
-        <button class="chip-btn" onclick="setExploreCategory('Lock Screen', this)">Lock Screen</button>
+        <button class="chip-btn active" data-exp-cat="Semua" onclick="setExploreCategory('Semua', this)">Semua</button>
+        <button class="chip-btn" data-exp-cat="Wallpapers" onclick="setExploreCategory('Wallpapers', this)">Wallpapers</button>
+        <button class="chip-btn" data-exp-cat="Icon Packs" onclick="setExploreCategory('Icon Packs', this)">Icon Packs</button>
+        <button class="chip-btn" data-exp-cat="Themes" onclick="setExploreCategory('Themes', this)">Themes</button>
+        <button class="chip-btn" data-exp-cat="Lock Screen" onclick="setExploreCategory('Lock Screen', this)">Lock Screen</button>
+        <button class="chip-btn" data-exp-cat="Widget" onclick="setExploreCategory('Widget', this)">Widget</button>
+        <button class="chip-btn" data-exp-cat="Homescreen" onclick="setExploreCategory('Homescreen', this)">Homescreen</button>
+        <button class="chip-btn" data-exp-cat="Aesthetic Collection" onclick="setExploreCategory('Aesthetic Collection', this)">Aesthetic Collection</button>
       </div>
 
       <div id="exploreFeed"></div>
@@ -2022,6 +2025,7 @@
         showToast("Profil diperbarui (penyimpanan penuh)");
       }
 
+      saveCatalogState();
       syncProfileUI();
       renderExplore();
       renderCreatorWorks();
@@ -2075,6 +2079,7 @@
       }
     ];
 
+    const defaultCatalogItems = catalogItems.map(item => ({ ...item }));
     let savedIds = [];
     let favoriteIds = [];
     let studioFolders = ["Semua Tersimpan", "AMOLED Gelap"];
@@ -2084,6 +2089,37 @@
     let activeAdminStatusFilter = "all";
     let uploadedCreatorDataUrl = "";
     let uploadedAdminDataUrl = "";
+
+    function loadCatalogState() {
+      try {
+        const savedCatalog = localStorage.getItem("rupa_catalog_items");
+        if (savedCatalog) {
+          const parsed = JSON.parse(savedCatalog);
+          if (Array.isArray(parsed) && parsed.length) {
+            catalogItems = parsed;
+          }
+        }
+        const sIds = localStorage.getItem("rupa_saved_ids");
+        if (sIds) savedIds = JSON.parse(sIds);
+        const fIds = localStorage.getItem("rupa_favorite_ids");
+        if (fIds) favoriteIds = JSON.parse(fIds);
+        const folders = localStorage.getItem("rupa_studio_folders");
+        if (folders) studioFolders = JSON.parse(folders);
+      } catch (e) {
+        console.warn("Gagal memuat katalog tersimpan:", e);
+      }
+    }
+
+    function saveCatalogState() {
+      try {
+        localStorage.setItem("rupa_catalog_items", JSON.stringify(catalogItems));
+        localStorage.setItem("rupa_saved_ids", JSON.stringify(savedIds));
+        localStorage.setItem("rupa_favorite_ids", JSON.stringify(favoriteIds));
+        localStorage.setItem("rupa_studio_folders", JSON.stringify(studioFolders));
+      } catch (e) {
+        console.warn("Penyimpanan lokal penuh untuk gambar besar:", e);
+      }
+    }
 
     /* ==================== SISTEM NOTIFIKASI & BADGE INDIKATOR ==================== */
     const defaultNotifications = [
@@ -2275,19 +2311,22 @@
       return "Pas Layar";
     }
 
-    function filterExplore(category) {
-      switchTab("explore");
+    function syncExploreCategoryChips(category) {
       activeExploreCategory = category;
       document.querySelectorAll("#categoryChips .chip-btn").forEach(b => {
-        b.classList.toggle("active", b.textContent.trim() === category);
+        const chipCat = b.getAttribute("data-exp-cat") || b.textContent.trim();
+        b.classList.toggle("active", chipCat === category);
       });
+    }
+
+    function filterExplore(category) {
+      switchTab("explore");
+      syncExploreCategoryChips(category);
       renderExplore();
     }
 
     function setExploreCategory(category, btnEl) {
-      activeExploreCategory = category;
-      document.querySelectorAll("#categoryChips .chip-btn").forEach(b => b.classList.remove("active"));
-      btnEl.classList.add("active");
+      syncExploreCategoryChips(category);
       renderExplore();
     }
 
@@ -2302,7 +2341,16 @@
       });
 
       if (!visible.length) {
-        feed.innerHTML = `<div class="glass-card" style="text-align:center; color:var(--text-secondary);">Belum ada koleksi di kategori ini.</div>`;
+        const isFiltered = activeExploreCategory !== "Semua" || query.length > 0;
+        feed.innerHTML = `
+          <div class="glass-card" style="text-align:center; color:var(--text-secondary);">
+            <div style="margin-bottom:${isFiltered ? '12px' : '0'};">Belum ada koleksi di kategori <strong>${activeExploreCategory}</strong>.</div>
+            ${isFiltered ? `<button class="btn-secondary" style="border-radius:999px;" onclick="document.getElementById('exploreSearch').value=''; filterExplore('Semua');">
+              <i data-lucide="layers" size="14"></i> Tampilkan Semua Koleksi
+            </button>` : ''}
+          </div>
+        `;
+        lucide.createIcons();
         return;
       }
 
@@ -2372,6 +2420,7 @@
         savedIds.push(id);
         showToast("Tersimpan ke My Studio");
       }
+      saveCatalogState();
       renderExplore();
       renderStudio();
     }
@@ -2387,6 +2436,7 @@
         item.likes += 1;
         showToast("Ditambahkan ke My Favorites");
       }
+      saveCatalogState();
       renderExplore();
       renderCreatorStats();
     }
@@ -2550,6 +2600,7 @@
       // Close preview modal if open
       closeModal("previewModal");
 
+      saveCatalogState();
       renderExplore();
       renderCreatorStats();
 
@@ -2586,6 +2637,7 @@
       if (name && name.trim()) {
         studioFolders.push(name.trim());
         activeFolder = name.trim();
+        saveCatalogState();
         renderStudio();
         showToast(`Folder "${name.trim()}" dibuat`);
       }
@@ -2713,13 +2765,15 @@
         image: uploadedCreatorDataUrl || svgCottage
       };
       catalogItems.unshift(newItem);
+      saveCatalogState();
       document.getElementById("creatorTitle").value = "";
       document.getElementById("creatorDesc").value = "";
       resetCreatorDropzone();
+      syncExploreCategoryChips("Semua");
       renderCreatorWorks();
       renderExplore();
       pushNotification("Karya Kreator Tayang", `"${title}" (${category}) kini tampil di katalog Explore.`, "sparkles");
-      showToast("Karya berhasil di-upload & langsung tayang!");
+      showToast("Karya tayang otomatis di Explore!");
     }
 
     function renderCreatorStats() {
@@ -2746,9 +2800,14 @@
             <div style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
               ${item.likes} Favorit • ${item.downloads} Unduhan • ${item.category}
             </div>
-            <button class="btn-danger" style="width:100%;" onclick="deleteItem(${item.id})">
-              <i data-lucide="trash-2" size="14"></i> Hapus
-            </button>
+            <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:8px;">
+              <button class="btn-secondary" onclick="filterExplore('Semua')">
+                <i data-lucide="compass" size="14"></i> Lihat di Explore
+              </button>
+              <button class="btn-danger" onclick="deleteItem(${item.id})">
+                <i data-lucide="trash-2" size="14"></i> Hapus
+              </button>
+            </div>
           </div>
         </div>
       `).join("");
@@ -2757,6 +2816,7 @@
 
     function deleteItem(id) {
       catalogItems = catalogItems.filter(x => x.id !== id);
+      saveCatalogState();
       renderCreatorWorks();
       renderExplore();
       renderAdminDashboard();
@@ -2836,6 +2896,8 @@
       document.getElementById("adminTitle").value = "";
       document.getElementById("adminDesc").value = "";
       resetAdminDropzone();
+      saveCatalogState();
+      syncExploreCategoryChips("Semua");
       renderAdminDashboard();
       renderExplore();
       pushNotification("RUPA Original Baru", `Koleksi "${title}" (${category}) telah diterbitkan.`, "shield-check");
@@ -2846,6 +2908,7 @@
       const item = catalogItems.find(x => x.id === id);
       if (!item) return;
       item[key] = !item[key];
+      saveCatalogState();
       renderAdminDashboard();
       renderExplore();
       showToast(`Status ${key.toUpperCase()} diperbarui`);
@@ -2936,6 +2999,7 @@
 
     // Initialize preferences, profile, dropzones, icons & views
     applySavedPreferences();
+    loadCatalogState();
     loadNotifications();
     syncAutoGuidePreferenceUI();
     loadUserProfile();
